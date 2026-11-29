@@ -4,7 +4,7 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
  
 ## Funcționalități implementate
  
-- Ecranul Acasă: ultima poză (cu conturul desenat), îngrijirile în curs, pe scurt despre aplicație și plăcile „Explorează” către celelalte secțiuni
+- Ecranul Acasă: ultima poză, îngrijirile în curs, pe scurt despre aplicație și plăcile „Explorează” către celelalte secțiuni
 - Istoricul pozelor, în ordine cronologică
 - Fotografiere cu camera telefonului, cu poza anterioară suprapusă semitransparent pentru aliniere
 - Încărcare din galerie, cu data fișierului (modificabilă) și eticheta „Galerie”
@@ -12,12 +12,17 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
 - Indicații de fotografiere pe ecranul camerei
 - Istoric cu rezumat (zile de monitorizare, număr de poze, ultima poză) și pozele grupate pe luni
 - Ecranul unei poze: poza mare, data, sursa, ștergerea pozei
-- Jurnal de îngrijiri (denumire, început, sfârșit) și de simptome (iritație, durere, tensiune, 1–10)
+- Jurnal de îngrijiri (denumire, început, sfârșit, notițe, „Încheie azi”) și de simptome (iritație, durere, tensiune, 1–10, notițe), cu bare pentru valorile simptomelor
 - Navigare între secțiunile Acasă, Istoric, Evoluție și Jurnal
 - Pagina de început, la prima deschidere (se poate redeschide apăsând pe siglă)
 - Backup criptat: exportul datelor într-un fișier protejat cu parolă (AES-GCM, cheie derivată prin PBKDF2) și importul pe alt dispozitiv
 - Desenarea conturului cicatricii cu degetul, peste poză, cu calculul suprafeței relative (px²) și al lungimii relative (px)
 - Conturul salvat afișat peste poză; suprafața afișată și în istoric
+- Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață
+- Ecranul Evoluție: ziua de monitorizare și exportul măsurătorilor în CSV (data, suprafața, lungimea), pentru Excel sau Python
+- Ștergerea tuturor datelor de pe dispozitiv, cu confirmare
+- Ferestre de confirmare proprii, în stilul aplicației (în locul celor ale browserului)
+- Cererea către browser de a păstra datele permanent (să nu le șteargă singur la lipsă de spațiu)
 - Salvare locală (IndexedDB)
 Planul complet, cu starea fiecărei funcționalități, este în secțiunea [Planul de implementare](#planul-de-implementare).
  
@@ -37,14 +42,15 @@ Licenta2027/
 ├── src/
 │   ├── components/              bucăți de interfață refolosite
 │   │   ├── BottomNav.jsx        bara de navigare de jos
+│   │   ├── ConfirmDialog.jsx    fereastra de confirmare (de ex. la ștergere)
 │   │   ├── Logo.jsx             sigla aplicației
-│   │   ├── PhotoCard.jsx        un card din istoric
-│   │   └── PhotoWithContour.jsx o poză cu conturul desenat peste ea
+│   │   └── PhotoCard.jsx        un card din istoric
 │   ├── pages/                   ecranele aplicației
 │   │   ├── BackupPage.jsx       exportul și importul datelor criptate
 │   │   ├── CameraPage.jsx       camera, încărcarea din galerie, previzualizarea
+│   │   ├── ComparePage.jsx      comparația înainte/după, cu bară glisantă
 │   │   ├── ContourPage.jsx      desenarea conturului cicatricii și calculul măsurătorilor
-│   │   ├── EvolutionPage.jsx    evoluția (graficul vine după desenarea conturului)
+│   │   ├── EvolutionPage.jsx    evoluția: ziua de monitorizare, exportul CSV (graficul urmează)
 │   │   ├── HomePage.jsx         ecranul Acasă
 │   │   ├── HistoryPage.jsx      istoricul pozelor, cu rezumat și grupare pe luni
 │   │   ├── JournalPage.jsx      jurnalul de îngrijiri și simptome
@@ -54,8 +60,10 @@ Licenta2027/
 │   │   ├── backup.js            criptarea, exportul și importul datelor
 │   │   ├── camera.js            camera telefonului
 │   │   ├── contour.js           suprafața, lungimea și verificarea conturului
+│   │   ├── csv.js               exportul măsurătorilor în CSV
+│   │   ├── download.js          descărcarea unui fișier pe dispozitiv
 │   │   ├── format.js            formatarea datelor
-│   │   ├── history.js           schimbarea de suprafață dintre ultimele două poze
+│   │   ├── history.js           rezumatul pozelor (ziua de monitorizare)
 │   │   ├── quality.js           verificarea calității pozei
 │   │   ├── storage.js           salvarea datelor în IndexedDB
 │   │   ├── useObjectUrl.js      afișarea imaginilor salvate
@@ -127,7 +135,7 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 - [ ] Acuratețea delimitării: comparație cu un contur de referință (IoU), plus suprafața și lungimea
 - [ ] Mai multe cicatrici, nu doar una
 - [ ] Opțional: condiții diferite (lumină, alt telefon), poze cu și fără ghidaj
-- [ ] Export al măsurătorilor (CSV) pentru analiza experimentelor
+- [x] Export al măsurătorilor (CSV) pentru analiza experimentelor
 #### 5. Scorul de comparabilitate și pragul
 - [ ] Scor tehnic între două poze: claritate, iluminare, încadrare, aliniere (poziția și dimensiunea conturului față de poza anterioară)
 - [ ] Avertizare „comparație nesigură” când pozele diferă prea mult (inclusiv pozele din galerie)
@@ -138,17 +146,20 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 #### 7. Îngrijiri, simptome și grafice
 - [x] Jurnal de îngrijiri: denumire, data de început, data de sfârșit
 - [x] Simptome pe o scală de la 1 la 10: iritație, durere, senzație de tensiune
+- [x] Notițe opționale, „Încheie azi” pentru îngrijirile în curs, bare pentru valorile simptomelor
 - [ ] Graficul evoluției suprafeței în timp, cu banda variației normale
 - [ ] Îngrijirile marcate pe axa timpului; comparația tendințelor dintre perioade (fără concluzii despre tratament)
 - [ ] Simptomele pe aceeași axă a timpului
 ### Etapa 2 – extinderi
 - [ ] Contur găsit complet automat
 - [ ] Raport PDF pentru consultație (poze, grafice, îngrijiri, simptome)
-- [ ] Comparație vizuală înainte/după, cu bară glisantă
+- [x] Comparație vizuală înainte/după, cu bară glisantă
 - [ ] Notificări pentru poze regulate
 - [x] Exportul și importul datelor, criptate cu parolă (mutarea pe alt dispozitiv)
 - [ ] Sincronizare automată opțională, criptată (cu cont)
 - [ ] Cod PIN la deschiderea aplicației
+- [x] Ștergerea tuturor datelor de pe dispozitiv
+- [x] Cererea de păstrare permanentă a datelor în browser
 ### De pregătit pentru demo
 - [ ] Set de poze demonstrative (aceeași „cicatrice” fotografiată în zile diferite), ca istoricul și graficele să aibă date
 - [ ] Testarea pe telefon, prin GitHub Pages

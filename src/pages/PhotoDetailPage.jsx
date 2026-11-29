@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { deletePhoto, getPhoto } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDate } from '../services/format.js';
+import { useConfirm } from '../components/ConfirmDialog.jsx';
 
 export default function PhotoDetailPage() {
   const { id } = useParams(); // id-ul pozei, din adresa /poza/:id
@@ -17,8 +18,15 @@ export default function PhotoDetailPage() {
     getPhoto(Number(id)).then(found => setPhoto(found ?? null));
   }, [id]);
 
+  const [confirmDialog, confirm] = useConfirm();
+
   async function handleDelete() {
-    if (window.confirm('Ștergi definitiv această poză?')) {
+    const ok = await confirm({
+      title: 'Ștergi poza?',
+      message: 'Poza și conturul desenat pe ea vor fi șterse definitiv.',
+      confirmLabel: 'Șterge'
+    });
+    if (ok) {
       await deletePhoto(photo.id);
       navigate('/istoric');
     }
@@ -36,6 +44,7 @@ export default function PhotoDetailPage() {
 
   return (
     <section>
+      {confirmDialog}
       <button className="link-back" onClick={() => navigate('/istoric')}>‹ Istoric</button>
 
       {imageUrl && (

@@ -96,6 +96,28 @@ export async function writeEverything({ photos, care, symptoms }, replace) {
   });
 }
 
+// Șterge toate datele din aplicație (poze, îngrijiri, simptome), într-o singură tranzacție.
+export async function deleteEverything() {
+  const db = await openDatabase();
+  const stores = [STORE_PHOTOS, STORE_CARE, STORE_SYMPTOMS];
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(stores, 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    for (const name of stores) transaction.objectStore(name).clear();
+  });
+}
+
+// Cere browserului să păstreze datele aplicației permanent.
+// Fără asta, browserul le poate șterge singur când telefonul rămâne fără spațiu.
+// Unele browsere aprobă automat, altele doar pentru aplicațiile instalate sau folosite des.
+export async function requestPersistentStorage() {
+  if (!navigator.storage || !navigator.storage.persist) return false;
+  if (await navigator.storage.persisted()) return true;
+  return navigator.storage.persist();
+}
+
 // ---------- Poze ----------
 
 // Salvează o poză nouă.
@@ -146,6 +168,13 @@ export function addCare(care) {
 
 export function getAllCare() {
   return getAllSorted(STORE_CARE, 'startDate');
+}
+
+// Modifică doar câmpurile date ale unei îngrijiri (de ex. data de sfârșit), restul rămân la fel.
+export async function updateCare(id, changes) {
+  const care = await run(STORE_CARE, 'readonly', store => store.get(id));
+  if (!care) throw new Error('Îngrijirea nu mai există.');
+  return run(STORE_CARE, 'readwrite', store => store.put({ ...care, ...changes }));
 }
 
 export function deleteCare(id) {

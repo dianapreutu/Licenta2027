@@ -21,6 +21,15 @@ export function formatDay(dateString) {
   });
 }
 
+// „26 oct. 2026”, pentru locurile înguste (de exemplu listele de alegere)
+export function formatShortDay(dateString) {
+  return new Date(dateString).toLocaleDateString('ro-RO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
 // „noiembrie 2026”, folosit pentru gruparea pozelor pe luni
 export function formatMonth(dateString) {
   const text = new Date(dateString).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
