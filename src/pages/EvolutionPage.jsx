@@ -3,24 +3,49 @@
 // până atunci, ecranul arată ce date există deja și ce urmează.
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getAllCare, getAllPhotos, getAllSymptoms } from '../services/storage.js';
+import { photosToCsv } from '../services/csv.js';
+import { downloadFile } from '../services/download.js';
+import { toDateInputValue } from '../services/format.js';
+import { summarize } from '../services/history.js';
 
 export default function EvolutionPage() {
+  const [photos, setPhotos] = useState([]);
   const [counts, setCounts] = useState({ photos: 0, measured: 0, care: 0, symptoms: 0 });
 
   useEffect(() => {
-    Promise.all([getAllPhotos(), getAllCare(), getAllSymptoms()]).then(([photos, care, symptoms]) =>
+    Promise.all([getAllPhotos(), getAllCare(), getAllSymptoms()]).then(([photos, care, symptoms]) => {
+      setPhotos(photos);
       setCounts({
         photos: photos.length,
         measured: photos.filter(photo => photo.area).length,
         care: care.length,
         symptoms: symptoms.length
-      })
-    );
+      });
+    });
   }, []);
+
+  // Descarcă măsurătorile tuturor pozelor într-un fișier CSV
+  function handleExportCsv() {
+    downloadFile(photosToCsv(photos), `scar-monitor-masuratori-${toDateInputValue(new Date())}.csv`);
+  }
+
+  const summary = summarize(photos);
 
   return (
     <section>
+      {/* De câte zile monitorizezi cicatricea, numărate de la prima poză */}
+      {summary && (
+        <div className="evolution-intro">
+          <h2 className="page-title">Ziua {summary.days} de monitorizare</h2>
+          <p className="muted">
+            {summary.count === 1 ? '1 poză' : `${summary.count} poze`} până acum
+            {summary.sinceLast === 0 ? ', ultima chiar azi.' : summary.sinceLast === 1 ? ', ultima ieri.' : `, ultima acum ${summary.sinceLast} zile.`}
+          </p>
+        </div>
+      )}
+
       <div className="empty-state">
         <svg className="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 19V5 M4 19h16 M7 15l4-5 3 3 5-6" />
@@ -50,6 +75,16 @@ export default function EvolutionPage() {
           <span>{counts.symptoms}</span>
         </div>
       </div>
+
+      <div className="actions">
+        <Link to="/comparatie" className="btn">Înainte și după</Link>
+        <button className="btn" onClick={handleExportCsv} disabled={counts.photos === 0}>
+          Exportă CSV
+        </button>
+      </div>
+      <p className="hint">
+        Fișierul CSV are data, suprafața și lungimea fiecărei poze și se deschide în Excel.
+      </p>
     </section>
   );
 }

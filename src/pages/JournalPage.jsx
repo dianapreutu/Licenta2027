@@ -4,10 +4,11 @@
 
 import { useEffect, useState } from 'react';
 import {
-  addCare, getAllCare, deleteCare,
+  addCare, getAllCare, deleteCare, updateCare,
   addSymptom, getAllSymptoms, deleteSymptom
 } from '../services/storage.js';
-import { formatDay, toDateInputValue } from '../services/format.js';
+import { daysBetween, formatDay, toDateInputValue } from '../services/format.js';
+import { useConfirm } from '../components/ConfirmDialog.jsx';
 
 export default function JournalPage() {
   const [tab, setTab] = useState('care'); // „care” = îngrijiri, „symptoms” = simptome
@@ -36,20 +37,35 @@ function CareSection() {
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState('');
+  const [notes, setNotes] = useState('');
 
   const reload = () => getAllCare().then(setItems);
   useEffect(() => { reload(); }, []);
 
   async function handleAdd(event) {
     event.preventDefault(); // formularul nu reîncarcă pagina
-    await addCare({ name: name.trim(), startDate, endDate: endDate || null });
+    await addCare({ name: name.trim(), startDate, endDate: endDate || null, notes: notes.trim() });
     setName('');
     setEndDate('');
+    setNotes('');
     reload();
   }
 
+  // Încheie o îngrijire în curs, cu data de azi
+  async function handleEnd(id) {
+    await updateCare(id, { endDate: today });
+    reload();
+  }
+
+  const [confirmDialog, confirm] = useConfirm();
+
   async function handleDelete(id) {
-    if (window.confirm('Ștergi această îngrijire?')) {
+    const ok = await confirm({
+      title: 'Ștergi îngrijirea?',
+      message: 'Îngrijirea și notițele ei vor fi șterse din jurnal.',
+      confirmLabel: 'Șterge'
+    });
+    if (ok) {
       await deleteCare(id);
       reload();
     }
@@ -57,6 +73,7 @@ function CareSection() {
 
   return (
     <>
+      {confirmDialog}
       <form className="form-card" onSubmit={handleAdd}>
         <h3>Adaugă o îngrijire</h3>
         <label className="field">
@@ -78,6 +95,15 @@ function CareSection() {
             <input type="date" value={endDate} min={startDate} onChange={e => setEndDate(e.target.value)} />
           </label>
         </div>
+        <label className="field">
+          Notițe (opțional)
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            rows="2"
+            placeholder="de ex. de două ori pe zi, recomandat la control"
+          />
+        </label>
         <button className="btn btn-primary btn-full" type="submit">Adaugă</button>
       </form>
 
@@ -85,18 +111,32 @@ function CareSection() {
         <p className="empty">Nu ai adăugat încă nicio îngrijire.</p>
       ) : (
         <ul className="entry-list">
-          {items.map(item => (
-            <li key={item.id} className="entry">
-              <div>
-                <div className="entry-title">{item.name}</div>
-                <div className="muted">
-                  din {formatDay(item.startDate)}
-                  {item.endDate ? ` până pe ${formatDay(item.endDate)}` : ' · în curs'}
+          {items.map(item => {
+            const ongoing = !item.endDate || item.endDate >= today;
+            return (
+              <li key={item.id} className="entry">
+                <div>
+                  <div className="entry-title">
+                    {item.name}
+                    {ongoing && (
+                      <span className="badge badge-active">{item.endDate === today ? 'ultima zi' : 'în curs'}</span>
+                    )}
+                  </div>
+                  <div className="muted">
+                    din {formatDay(item.startDate)}
+                    {item.endDate
+                      ? ` până pe ${formatDay(item.endDate)}`
+                      : `, ziua ${daysBetween(item.startDate, today) + 1}`}
+                  </div>
+                  {item.notes && <div className="entry-notes">{item.notes}</div>}
+                  {!item.endDate && (
+                    <button className="link-small" onClick={() => handleEnd(item.id)}>Încheie azi</button>
+                  )}
                 </div>
-              </div>
-              <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label="Șterge">×</button>
-            </li>
-          ))}
+                <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label="Șterge">×</button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
@@ -106,9 +146,9 @@ function CareSection() {
 // ---------- Simptome ----------
 
 const SYMPTOMS = [
-  { key: 'itch', label: 'Iritație' },
-  { key: 'pain', label: 'Durere' },
-  { key: 'tightness', label: 'Senzație de tensiune' }
+  { key: 'itch', label: 'Iritație', short: 'Iritație' },
+  { key: 'pain', label: 'Durere', short: 'Durere' },
+  { key: 'tightness', label: 'Senzație de tensiune', short: 'Tensiune' }
 ];
 
 function SymptomsSection() {
@@ -116,19 +156,28 @@ function SymptomsSection() {
   const [items, setItems] = useState([]);
   const [date, setDate] = useState(today);
   const [values, setValues] = useState({ itch: 1, pain: 1, tightness: 1 });
+  const [notes, setNotes] = useState('');
 
   const reload = () => getAllSymptoms().then(setItems);
   useEffect(() => { reload(); }, []);
 
   async function handleAdd(event) {
     event.preventDefault();
-    await addSymptom({ date, ...values });
+    await addSymptom({ date, ...values, notes: notes.trim() });
     setValues({ itch: 1, pain: 1, tightness: 1 });
+    setNotes('');
     reload();
   }
 
+  const [confirmDialog, confirm] = useConfirm();
+
   async function handleDelete(id) {
-    if (window.confirm('Ștergi această înregistrare?')) {
+    const ok = await confirm({
+      title: 'Ștergi înregistrarea?',
+      message: 'Valorile simptomelor din această zi vor fi șterse din jurnal.',
+      confirmLabel: 'Șterge'
+    });
+    if (ok) {
       await deleteSymptom(id);
       reload();
     }
@@ -136,6 +185,7 @@ function SymptomsSection() {
 
   return (
     <>
+      {confirmDialog}
       <form className="form-card" onSubmit={handleAdd}>
         <h3>Cum te simți azi?</h3>
         <label className="field">
@@ -160,6 +210,16 @@ function SymptomsSection() {
         ))}
         <p className="hint">1 = deloc, 10 = foarte puternic</p>
 
+        <label className="field">
+          Notițe (opțional)
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            rows="2"
+            placeholder="de ex. mai roșie după sport, mă strânge hainele"
+          />
+        </label>
+
         <button className="btn btn-primary btn-full" type="submit">Salvează</button>
       </form>
 
@@ -169,11 +229,21 @@ function SymptomsSection() {
         <ul className="entry-list">
           {items.map(item => (
             <li key={item.id} className="entry">
-              <div>
+              <div className="entry-body">
                 <div className="entry-title">{formatDay(item.date)}</div>
-                <div className="muted">
-                  Iritație {item.itch} · Durere {item.pain} · Tensiune {item.tightness}
+                {/* O bară pentru fiecare simptom, lungă cât valoarea de la 1 la 10 */}
+                <div className="symptom-bars">
+                  {SYMPTOMS.map(symptom => (
+                    <div key={symptom.key} className="symptom-bar">
+                      <span className="symptom-name">{symptom.short}</span>
+                      <span className="symptom-track">
+                        <span className="symptom-fill" style={{ width: `${item[symptom.key] * 10}%` }} />
+                      </span>
+                      <span className="symptom-value">{item[symptom.key]}</span>
+                    </div>
+                  ))}
                 </div>
+                {item.notes && <div className="entry-notes">{item.notes}</div>}
               </div>
               <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label="Șterge">×</button>
             </li>

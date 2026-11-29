@@ -5,6 +5,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { requestPersistentStorage } from './services/storage.js';
 import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -15,6 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </HashRouter>
   </React.StrictMode>
 );
+
+// Cerem browserului să nu șteargă singur pozele și jurnalul (vezi storage.js)
+requestPersistentStorage();
 
 // Service worker-ul (funcționare fără internet) se activează doar în versiunea publicată,
 // ca să nu încurce în timpul dezvoltării.
