@@ -216,7 +216,7 @@ function SymptomsSection() {
             value={notes}
             onChange={e => setNotes(e.target.value)}
             rows="2"
-            placeholder="de ex. mai roșie după sport, mă strânge hainele"
+            placeholder="de ex. mai roșie după sport, mă strâng hainele"
           />
         </label>
 

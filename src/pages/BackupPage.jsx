@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { exportData, importData } from '../services/backup.js';
 import { deleteEverything } from '../services/storage.js';
 import { downloadFile } from '../services/download.js';
-import { toDateInputValue } from '../services/format.js';
+import { countText, toDateInputValue } from '../services/format.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
 
 const MIN_PASSWORD = 8;
@@ -103,8 +103,8 @@ function ImportSection() {
       setPassword('');
       setStatus({
         type: 'ok',
-        text: `Am importat ${plural(counts.photos, 'poză', 'poze')}, ${plural(counts.care, 'îngrijire', 'îngrijiri')} ` +
-          `și ${plural(counts.symptoms, 'înregistrare', 'înregistrări')} de simptome.`
+        text: `Am importat ${countText(counts.photos, 'poză', 'poze')}, ${countText(counts.care, 'îngrijire', 'îngrijiri')} ` +
+          `și ${countText(counts.symptoms, 'înregistrare', 'înregistrări')} de simptome.`
       });
     } catch (error) {
       setStatus({ type: 'error', text: error.message });
@@ -188,13 +188,6 @@ function DeleteSection() {
 }
 
 // ---------- Ajutătoare ----------
-
-// „1 poză”, „2 poze”, „20 de poze” (în română, de la 20 în sus se adaugă „de”)
-function plural(count, one, many) {
-  if (count === 1) return `1 ${one}`;
-  const rest = count % 100;
-  return count >= 20 && (rest === 0 || rest >= 20) ? `${count} de ${many}` : `${count} ${many}`;
-}
 
 function StatusMessage({ status }) {
   if (!status) return null;
