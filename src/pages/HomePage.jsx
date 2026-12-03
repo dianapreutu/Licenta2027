@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllCare, getAllPhotos } from '../services/storage.js';
-import { daysBetween, formatDay, toDateInputValue } from '../services/format.js';
+import { countText, daysBetween, formatDay, toDateInputValue } from '../services/format.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 
 export default function HomePage() {
@@ -46,7 +46,7 @@ function LatestPhoto({ photos }) {
       <div className="latest-info">
         <span className="latest-label">Ultima poză</span>
         <strong>{formatDay(latest.createdAt)}</strong>
-        <span className="muted">{ago === 0 ? 'azi' : ago === 1 ? 'ieri' : `acum ${ago} zile`}</span>
+        <span className="muted">{ago === 0 ? 'azi' : ago === 1 ? 'ieri' : `acum ${countText(ago, 'zi', 'zile')}`}</span>
 
         {/* Dacă poza nu are încă contur, cardul te îndeamnă să-l desenezi */}
         {!latest.area && <span className="latest-todo">Desenează conturul ›</span>}
@@ -140,11 +140,11 @@ function About() {
 function Explore({ photoCount }) {
   const tiles = [
     {
-      to: '/istoric', title: 'Toate pozele', detail: photoCount === 1 ? '1 poză' : `${photoCount} poze`,
+      to: '/istoric', title: 'Toate pozele', detail: countText(photoCount, 'poză', 'poze'),
       icon: <path d="M4 5h16v14H4z M4 15l4-4 4 4 3-3 5 5" />
     },
     {
-      to: '/comparatie', title: 'Înainte și după', detail: 'două poze, cu bară glisantă',
+      to: '/comparatie', title: 'Înainte și după', detail: 'compară două poze',
       icon: <path d="M4 5h16v14H4z M12 3v18 M9 12l-2 0 M15 12l2 0" />
     },
     {

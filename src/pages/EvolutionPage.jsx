@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { getAllCare, getAllPhotos, getAllSymptoms } from '../services/storage.js';
 import { photosToCsv } from '../services/csv.js';
 import { downloadFile } from '../services/download.js';
-import { toDateInputValue } from '../services/format.js';
+import { countText, toDateInputValue } from '../services/format.js';
 import { summarize } from '../services/history.js';
 
 export default function EvolutionPage() {
@@ -40,8 +40,8 @@ export default function EvolutionPage() {
         <div className="evolution-intro">
           <h2 className="page-title">Ziua {summary.days} de monitorizare</h2>
           <p className="muted">
-            {summary.count === 1 ? '1 poză' : `${summary.count} poze`} până acum
-            {summary.sinceLast === 0 ? ', ultima chiar azi.' : summary.sinceLast === 1 ? ', ultima ieri.' : `, ultima acum ${summary.sinceLast} zile.`}
+            {countText(summary.count, 'poză', 'poze')} până acum
+            {summary.sinceLast === 0 ? ', ultima chiar azi.' : summary.sinceLast === 1 ? ', ultima ieri.' : `, ultima acum ${countText(summary.sinceLast, 'zi', 'zile')}.`}
           </p>
         </div>
       )}

@@ -62,3 +62,11 @@ export function toDateInputValue(date) {
 function pad(number) {
   return String(number).padStart(2, '0');
 }
+
+// Număr + substantiv, corect în română: „1 poză”, „5 poze”, „34 de poze”, „101 poze”.
+// De la 20 în sus se pune „de”, cu excepția numerelor care se termină în 01–19 (101, 115...).
+export function countText(count, one, many) {
+  if (count === 1) return `1 ${one}`;
+  const rest = count % 100;
+  return count >= 20 && (rest === 0 || rest >= 20) ? `${count} de ${many}` : `${count} ${many}`;
+}
