@@ -140,7 +140,7 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 - [ ] Scor tehnic între două poze: claritate, iluminare, încadrare, aliniere (poziția și dimensiunea conturului față de poza anterioară)
 - [ ] Avertizare „comparație nesigură” când pozele diferă prea mult (inclusiv pozele din galerie)
 - [ ] Pragul orientativ, stabilit din experimentul de repetabilitate
-- [ ] Evidențierea diferențelor peste prag („schimbare observată”) și în limita pragului („în limita variației de măsurare”)
+- [x] Evidențierea diferențelor peste prag și în limita variației (`src/services/thresholds.js`, `npm test`); pragurile se completează după experiment
 #### 6. Culoarea relativă
 - [ ] Diferența de culoare dintre cicatrice și un inel de piele din jur (orientativ)
 #### 7. Îngrijiri, simptome și grafice

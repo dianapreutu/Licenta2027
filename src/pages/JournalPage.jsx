@@ -125,7 +125,7 @@ function CareSection() {
                   <div className="muted">
                     din {formatDay(item.startDate)}
                     {item.endDate
-                      ? ` până pe ${formatDay(item.endDate)}`
+                      ? ` până la ${formatDay(item.endDate)}`
                       : `, ziua ${daysBetween(item.startDate, today) + 1}`}
                   </div>
                   {item.notes && <div className="entry-notes">{item.notes}</div>}
