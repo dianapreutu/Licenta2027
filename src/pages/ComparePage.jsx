@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { getAllPhotos } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDay, formatShortDay } from '../services/format.js';
+import { THRESHOLDS, compareMeasurement, formatChange } from '../services/thresholds.js';
 
 export default function ComparePage() {
   const [photos, setPhotos] = useState(null); // null cât timp se încarcă
@@ -104,27 +105,67 @@ function CompareSlider({ before, after, position, onChange }) {
   );
 }
 
-// Diferența de suprafață dintre cele două poze, dacă amândouă au contur
+// Diferența dintre cele două poze, dacă amândouă au contur.
+// Procentul apare doar dacă schimbarea depășește pragul de variație al măsurătorii;
+// sub prag, diferența se încadrează în variația normală a măsurătorii.
 function AreaDifference({ before, after }) {
   if (!before.area || !after.area) {
     return <p className="muted">Desenează conturul pe ambele poze ca să vezi și diferența de suprafață.</p>;
   }
-  const percent = Math.round(((after.area - before.area) / before.area) * 100);
 
   return (
-    <div className="detail-card">
+    <>
+      <div className="detail-card">
+        <MeasurementRow
+          label="Suprafața"
+          unit="px²"
+          before={before.area}
+          after={after.area}
+          threshold={THRESHOLDS.area}
+        />
+        {before.length && after.length && (
+          <MeasurementRow
+            label="Lungimea"
+            unit="px"
+            before={before.length}
+            after={after.length}
+            threshold={THRESHOLDS.length}
+          />
+        )}
+      </div>
+      <p className="hint">
+        Măsurătorile sunt în pixeli, deci se pot compara corect doar pozele făcute de la aceeași distanță.
+      </p>
+    </>
+  );
+}
+
+// Un rând: valoarea înainte, valoarea după și verdictul
+function MeasurementRow({ label, unit, before, after, threshold }) {
+  const { change, significant } = compareMeasurement(before, after, threshold);
+  const format = value => `${Math.round(value).toLocaleString('ro-RO')} ${unit}`;
+
+  let verdict = null;
+  if (significant === true || significant === null) {
+    verdict = <strong>{formatChange(change)}</strong>;
+  } else {
+    verdict = <span>în limita variației</span>;
+  }
+
+  return (
+    <>
       <div className="detail-row">
-        <span className="muted">Suprafața înainte</span>
-        <span>{Math.round(before.area).toLocaleString('ro-RO')} px²</span>
+        <span className="muted">{label} înainte</span>
+        <span>{format(before)}</span>
       </div>
       <div className="detail-row">
-        <span className="muted">Suprafața după</span>
-        <span>{Math.round(after.area).toLocaleString('ro-RO')} px²</span>
+        <span className="muted">{label} după</span>
+        <span>{format(after)}</span>
       </div>
       <div className="detail-row">
         <span className="muted">Diferența</span>
-        <strong>{percent > 0 ? '+' : ''}{percent}%</strong>
+        {verdict}
       </div>
-    </div>
+    </>
   );
 }
