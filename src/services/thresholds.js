@@ -5,13 +5,17 @@
 // din cauza fotografierii și a felului în care e desenat conturul. Pragul spune cât de mare
 // trebuie să fie diferența dintre două poze ca să o putem socoti o schimbare reală.
 //
-// Valorile vin din experimentul de repetabilitate: prag = 2,77 × CV, unde CV = abaterea standard
-// împărțită la medie (fișierul „Sablon repetabilitate.xlsx”, celulele B9 și C9).
-// Se scriu ca fracție: 18% se scrie 0.18. Cât timp sunt null, pragul nu e stabilit încă.
+// Valorile vin din experimentele de repetabilitate: prag = 2,77 × CV, unde CV = abaterea standard
+// împărțită la medie. Se scriu ca fracție: 18% se scrie 0.18. Cât timp sunt null, pragul nu e stabilit.
+//
+// Valorile de acum sunt PROVIZORII. Provin dintr-un experiment simulat (8 variante ale unei
+// fotografii, cu rotire, distanță, lumină și claritate schimbate) și vor fi înlocuite cu cele
+// obținute pe fotografii reale. Pentru suprafață pragul e mare, pentru că suprafața în pixeli
+// crește cu pătratul distanței; lungimea e mai stabilă.
 
 export const THRESHOLDS = {
-  area: null,
-  length: null
+  area: 0.36,
+  length: 0.11
 };
 
 // Compară două valori ale aceleiași măsurători.
