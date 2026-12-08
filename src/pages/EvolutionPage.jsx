@@ -1,17 +1,21 @@
 // EvolutionPage.jsx
-// Ecranul de evoluție. Graficul suprafeței apare după ce pozele au contur desenat;
-// până atunci, ecranul arată ce date există deja și ce urmează.
+// Ecranul de evoluție: ziua de monitorizare, graficul suprafeței sau lungimii în timp, lista
+// măsurătorilor și exportul CSV. Graficul apare după ce cel puțin două poze au contur desenat.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllCare, getAllPhotos, getAllSymptoms } from '../services/storage.js';
 import { photosToCsv } from '../services/csv.js';
 import { downloadFile } from '../services/download.js';
-import { countText, toDateInputValue } from '../services/format.js';
+import { countText, formatShortDay, toDateInputValue } from '../services/format.js';
 import { summarize } from '../services/history.js';
+import { THRESHOLDS } from '../services/thresholds.js';
+import { METRICS, measurementRows } from '../services/chart.js';
+import EvolutionChart from '../components/EvolutionChart.jsx';
 
 export default function EvolutionPage() {
   const [photos, setPhotos] = useState([]);
+  const [metric, setMetric] = useState('area'); // „area” = suprafața, „length” = lungimea
   const [counts, setCounts] = useState({ photos: 0, measured: 0, care: 0, symptoms: 0 });
 
   useEffect(() => {
@@ -32,6 +36,7 @@ export default function EvolutionPage() {
   }
 
   const summary = summarize(photos);
+  const rows = measurementRows(photos, THRESHOLDS);
 
   return (
     <section>
@@ -46,16 +51,30 @@ export default function EvolutionPage() {
         </div>
       )}
 
-      <div className="empty-state">
-        <svg className="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 19V5 M4 19h16 M7 15l4-5 3 3 5-6" />
-        </svg>
-        <p className="empty-title">Graficul evoluției apare aici</p>
-        <p className="muted">
-          După ce desenezi conturul cicatricii pe poze, aplicația calculează suprafața fiecăreia
-          și o afișează în timp, cu îngrijirile marcate pe grafic.
-        </p>
-      </div>
+      {rows.length < 2 ? (
+        <div className="empty-state">
+          <svg className="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19V5 M4 19h16 M7 15l4-5 3 3 5-6" />
+          </svg>
+          <p className="empty-title">Graficul evoluției apare aici</p>
+          <p className="muted">
+            După ce desenezi conturul cicatricii pe cel puțin două poze, aplicația arată
+            suprafața și lungimea în timp.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="segmented" style={{ marginTop: 14 }}>
+            {Object.entries(METRICS).map(([key, { label }]) => (
+              <button key={key} className={metric === key ? 'active' : ''} onClick={() => setMetric(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <EvolutionChart photos={photos} metric={metric} threshold={THRESHOLDS[metric]} />
+          <MeasurementList rows={rows} />
+        </>
+      )}
 
       <div className="detail-card">
         <div className="detail-row">
@@ -86,5 +105,27 @@ export default function EvolutionPage() {
         Fișierul CSV are data, suprafața și lungimea fiecărei poze și se deschide în Excel.
       </p>
     </section>
+  );
+}
+
+// Lista măsurătorilor, cele mai noi primele, fiecare comparată cu cea dinainte
+function MeasurementList({ rows }) {
+  const format = value => Math.round(value).toLocaleString('ro-RO');
+  return (
+    <div className="detail-card">
+      {rows.map(row => (
+        <div key={row.id} className="detail-row" style={{ flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+            <strong>{formatShortDay(row.date)}</strong>
+            <span>{format(row.area)} px² · {format(row.length)} px</span>
+          </div>
+          <span className="muted" style={{ fontSize: '0.85rem', textAlign: 'left' }}>
+            {row.areaChange === null
+              ? 'Prima măsurătoare, folosită ca referință'
+              : `Față de poza anterioară: suprafața ${row.areaChange}, lungimea ${row.lengthChange}`}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
