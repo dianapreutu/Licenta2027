@@ -7,8 +7,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getPhoto, updatePhoto } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import {
-  calculateArea, calculateLength, simplifyPoints, isValidContour
+  calculateArea, calculateLength, simplifyPoints, isValidContour, hasUnsavedContour
 } from '../services/contour.js';
+import { setUnsavedGuard, canLeave } from '../services/unsavedGuard.js';
+import { useConfirm } from '../components/ConfirmDialog.jsx';
 
 export default function ContourPage() {
   const { id } = useParams();
@@ -23,6 +25,31 @@ export default function ContourPage() {
   // Punctele conturului, în pixelii pozei originale
   const [points, setPoints] = useState([]);
   const [message, setMessage] = useState('');
+  const [confirmDialog, confirm] = useConfirm();
+  const saved = useRef(false); // true după „Salvează”, ca să nu mai întrebăm la plecare
+
+  // Desenul de pe ecran diferă de ce e salvat la poză?
+  const unsaved = !saved.current && hasUnsavedContour(points, photo?.contour);
+
+  // Cât timp există un desen nesalvat: linkurile din aplicație întreabă înainte să plece,
+  // iar browserul întreabă la reîncărcarea sau închiderea paginii.
+  useEffect(() => {
+    if (!unsaved) {
+      setUnsavedGuard(null);
+      return;
+    }
+    setUnsavedGuard(() => confirm({
+      title: 'Ieși fără să salvezi?',
+      message: 'Conturul desenat nu a fost salvat și se va pierde.',
+      confirmLabel: 'Ieși fără salvare'
+    }));
+    const warnBeforeUnload = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [unsaved]);
+
+  // La părăsirea ecranului, paznicul se oprește
+  useEffect(() => () => setUnsavedGuard(null), []);
 
   useEffect(() => {
     getPhoto(Number(id)).then(found => {
@@ -89,7 +116,14 @@ export default function ContourPage() {
       imageHeight: image.naturalHeight,
       measuredAt: new Date().toISOString()
     });
+    saved.current = true; // desenul e salvat: plecarea nu mai cere confirmare
+    setUnsavedGuard(null);
     navigate(`/poza/${photo.id}`);
+  }
+
+  // „Înapoi”: dacă există un desen nesalvat, întreabă mai întâi
+  async function handleBack() {
+    if (await canLeave()) navigate(`/poza/${photo.id}`);
   }
 
   if (photo === undefined) return null;
@@ -106,7 +140,7 @@ export default function ContourPage() {
 
   return (
     <section>
-      <button className="link-back" onClick={() => navigate(`/poza/${photo.id}`)}>‹ Înapoi la poză</button>
+      <button className="link-back" onClick={handleBack}>‹ Înapoi la poză</button>
 
       <p className="hint contour-hint">
         Trasează cu degetul conturul cicatricii, de jur împrejur, fără să ridici degetul.
@@ -134,6 +168,7 @@ export default function ContourPage() {
       </div>
 
       {message && <p className="status status-error">{message}</p>}
+      {confirmDialog}
 
       <div className="actions">
         <button className="btn" onClick={() => { setPoints([]); setMessage(''); }} disabled={points.length === 0}>

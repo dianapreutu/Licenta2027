@@ -18,7 +18,8 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
 - Backup criptat: exportul datelor într-un fișier protejat cu parolă (AES-GCM, cheie derivată prin PBKDF2) și importul pe alt dispozitiv
 - Desenarea conturului cicatricii cu degetul, peste poză, cu calculul suprafeței relative (px²) și al lungimii relative (px)
 - Conturul salvat afișat peste poză; suprafața afișată și în istoric
-- Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață
+- Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață și de lungime; procentul apare doar peste pragul de variație al măsurătorii
+- Avertizare la ieșirea din desenarea conturului fără salvare (fereastră de confirmare, plus avertizarea browserului la reîncărcare)
 - Ecranul Evoluție: ziua de monitorizare și exportul măsurătorilor în CSV (data, suprafața, lungimea), pentru Excel sau Python
 - Ștergerea tuturor datelor de pe dispozitiv, cu confirmare
 - Ferestre de confirmare proprii, în stilul aplicației (în locul celor ale browserului)
@@ -43,6 +44,7 @@ Licenta2027/
 │   ├── components/              bucăți de interfață refolosite
 │   │   ├── BottomNav.jsx        bara de navigare de jos
 │   │   ├── ConfirmDialog.jsx    fereastra de confirmare (de ex. la ștergere)
+│   │   ├── GuardedLink.jsx      linkuri care întreabă înainte să părăsești un desen nesalvat
 │   │   ├── Logo.jsx             sigla aplicației
 │   │   └── PhotoCard.jsx        un card din istoric
 │   ├── pages/                   ecranele aplicației
@@ -59,13 +61,15 @@ Licenta2027/
 │   ├── services/                logica aplicației, separată de interfață
 │   │   ├── backup.js            criptarea, exportul și importul datelor
 │   │   ├── camera.js            camera telefonului
-│   │   ├── contour.js           suprafața, lungimea și verificarea conturului
+│   │   ├── contour.js           suprafața, lungimea și verificarea conturului (cu teste: contour.test.js)
 │   │   ├── csv.js               exportul măsurătorilor în CSV
 │   │   ├── download.js          descărcarea unui fișier pe dispozitiv
 │   │   ├── format.js            formatarea datelor
 │   │   ├── history.js           rezumatul pozelor (ziua de monitorizare)
 │   │   ├── quality.js           verificarea calității pozei
 │   │   ├── storage.js           salvarea datelor în IndexedDB
+│   │   ├── thresholds.js        pragurile de variație și compararea a două măsurători (cu teste)
+│   │   ├── unsavedGuard.js      paznicul care oprește plecarea dintr-un ecran cu modificări nesalvate
 │   │   ├── useObjectUrl.js      afișarea imaginilor salvate
 │   │   └── welcome.js           ține minte dacă pagina de început a fost văzută
 │   ├── App.jsx                  antetul, ecranele și navigarea
@@ -140,7 +144,7 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 - [ ] Scor tehnic între două poze: claritate, iluminare, încadrare, aliniere (poziția și dimensiunea conturului față de poza anterioară)
 - [ ] Avertizare „comparație nesigură” când pozele diferă prea mult (inclusiv pozele din galerie)
 - [ ] Pragul orientativ, stabilit din experimentul de repetabilitate
-- [x] Evidențierea diferențelor peste prag și în limita variației (`src/services/thresholds.js`, `npm test`); pragurile se completează după experiment
+- [x] Evidențierea diferențelor peste prag și în limita variației (`src/services/thresholds.js`, `npm test`); pragurile din aplicație sunt provizorii (suprafață 36%, lungime 11%), din experiment simulat, și se confirmă pe fotografii reale
 #### 6. Culoarea relativă
 - [ ] Diferența de culoare dintre cicatrice și un inel de piele din jur (orientativ)
 #### 7. Îngrijiri, simptome și grafice

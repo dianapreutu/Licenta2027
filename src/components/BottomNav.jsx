@@ -1,7 +1,7 @@
 // BottomNav.jsx
 // Bara de navigare fixată jos, cu cele patru secțiuni ale aplicației.
 
-import { NavLink } from 'react-router-dom';
+import { GuardedNavLink } from './GuardedLink.jsx';
 
 const ITEMS = [
   { to: '/', label: 'Acasă', icon: <path d="M4 11l8-7 8 7 M6 9.5V20h4.5v-5h3v5H18V9.5" /> },
@@ -14,11 +14,11 @@ export default function BottomNav() {
   return (
     <nav className="bottom-nav">
       {ITEMS.map(item => (
-        // NavLink adaugă automat clasa „active” pe secțiunea deschisă
-        <NavLink key={item.to} to={item.to} end={item.to === '/'} className="bottom-nav-item">
+        // NavLink (aici cu gardă) adaugă automat clasa „active” pe secțiunea deschisă
+        <GuardedNavLink key={item.to} to={item.to} end={item.to === '/'} className="bottom-nav-item">
           <svg viewBox="0 0 24 24" aria-hidden="true">{item.icon}</svg>
           <span>{item.label}</span>
-        </NavLink>
+        </GuardedNavLink>
       ))}
     </nav>
   );
