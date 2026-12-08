@@ -1,7 +1,7 @@
 // Teste pentru thresholds.js. Se rulează cu: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareMeasurement, formatChange } from './thresholds.js';
+import { THRESHOLDS, compareMeasurement, formatChange } from './thresholds.js';
 
 test('schimbarea e calculată față de valoarea „înainte”', () => {
   assert.equal(compareMeasurement(100, 150, 0.2).change, 0.5);
@@ -39,4 +39,10 @@ test('formatarea procentului', () => {
   assert.equal(formatChange(0.256), '+26%');
   assert.equal(formatChange(-0.254), '−25%');
   assert.equal(formatChange(0.002), '0%');
+});
+
+test('pragurile configurate sunt fracții (0.36, nu 36) sau null', () => {
+  for (const value of Object.values(THRESHOLDS)) {
+    assert.ok(value === null || (value > 0 && value < 1), `prag invalid: ${value}`);
+  }
 });
