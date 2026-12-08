@@ -20,7 +20,7 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
 - Conturul salvat afișat peste poză; suprafața afișată și în istoric
 - Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață și de lungime; procentul apare doar peste pragul de variație al măsurătorii
 - Avertizare la ieșirea din desenarea conturului fără salvare (fereastră de confirmare, plus avertizarea browserului la reîncărcare)
-- Ecranul Evoluție: ziua de monitorizare și exportul măsurătorilor în CSV (data, suprafața, lungimea), pentru Excel sau Python
+- Ecranul Evoluție: ziua de monitorizare, graficul suprafeței sau lungimii în timp (cu banda variației normale în jurul primei valori), lista măsurătorilor, fiecare comparată cu cea anterioară, și exportul în CSV (data, suprafața, lungimea), pentru Excel sau Python
 - Ștergerea tuturor datelor de pe dispozitiv, cu confirmare
 - Ferestre de confirmare proprii, în stilul aplicației (în locul celor ale browserului)
 - Cererea către browser de a păstra datele permanent (să nu le șteargă singur la lipsă de spațiu)
@@ -45,6 +45,7 @@ Licenta2027/
 │   │   ├── BottomNav.jsx        bara de navigare de jos
 │   │   ├── ConfirmDialog.jsx    fereastra de confirmare (de ex. la ștergere)
 │   │   ├── GuardedLink.jsx      linkuri care întreabă înainte să părăsești un desen nesalvat
+│   │   ├── EvolutionChart.jsx   graficul evoluției, desenat în SVG (stilurile în src/chart.css)
 │   │   ├── Logo.jsx             sigla aplicației
 │   │   └── PhotoCard.jsx        un card din istoric
 │   ├── pages/                   ecranele aplicației
@@ -52,7 +53,7 @@ Licenta2027/
 │   │   ├── CameraPage.jsx       camera, încărcarea din galerie, previzualizarea
 │   │   ├── ComparePage.jsx      comparația înainte/după, cu bară glisantă
 │   │   ├── ContourPage.jsx      desenarea conturului cicatricii și calculul măsurătorilor
-│   │   ├── EvolutionPage.jsx    evoluția: ziua de monitorizare, exportul CSV (graficul urmează)
+│   │   ├── EvolutionPage.jsx    evoluția: ziua de monitorizare, graficul, lista măsurătorilor, exportul CSV
 │   │   ├── HomePage.jsx         ecranul Acasă
 │   │   ├── HistoryPage.jsx      istoricul pozelor, cu rezumat și grupare pe luni
 │   │   ├── JournalPage.jsx      jurnalul de îngrijiri și simptome
@@ -60,6 +61,7 @@ Licenta2027/
 │   │   └── WelcomePage.jsx      pagina de început
 │   ├── services/                logica aplicației, separată de interfață
 │   │   ├── backup.js            criptarea, exportul și importul datelor
+│   │   ├── chart.js             calculele graficului evoluției și ale listei de măsurători (cu teste)
 │   │   ├── camera.js            camera telefonului
 │   │   ├── contour.js           suprafața, lungimea și verificarea conturului (cu teste: contour.test.js)
 │   │   ├── csv.js               exportul măsurătorilor în CSV
@@ -151,7 +153,7 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 - [x] Jurnal de îngrijiri: denumire, data de început, data de sfârșit
 - [x] Simptome pe o scală de la 1 la 10: iritație, durere, senzație de tensiune
 - [x] Notițe opționale, „Încheie azi” pentru îngrijirile în curs, bare pentru valorile simptomelor
-- [ ] Graficul evoluției suprafeței în timp, cu banda variației normale
+- [x] Graficul evoluției suprafeței și lungimii în timp, cu banda variației normale (`src/services/chart.js`, `src/components/EvolutionChart.jsx`)
 - [ ] Îngrijirile marcate pe axa timpului; comparația tendințelor dintre perioade (fără concluzii despre tratament)
 - [ ] Simptomele pe aceeași axă a timpului
 ### Etapa 2 – extinderi
