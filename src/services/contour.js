@@ -100,3 +100,11 @@ export function isValidContour(points, imageWidth, imageHeight) {
   const length = calculateLength(points);
   return length > 0 && area / length >= imageWidth * 0.005;
 }
+
+// Are utilizatorul un contur nesalvat? Adevărat dacă punctele de pe ecran diferă de cele salvate
+// la poză (sau nu e nimic salvat și există un desen). Compară punct cu punct.
+export function hasUnsavedContour(points, savedPoints) {
+  const saved = savedPoints ?? [];
+  if (points.length !== saved.length) return true;
+  return points.some((p, i) => p.x !== saved[i].x || p.y !== saved[i].y);
+}
