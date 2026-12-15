@@ -123,8 +123,9 @@ export async function requestPersistentStorage() {
 // Salvează o poză nouă.
 // - blob: imaginea propriu-zisă;
 // - takenAt: data la care a fost făcută poza (implicit: acum);
-// - source: „camera” (făcută cu ghidaj în aplicație) sau „galerie” (încărcată).
-export function savePhoto(blob, { takenAt, source = 'camera' } = {}) {
+// - source: „camera” (făcută cu ghidaj în aplicație) sau „galerie” (încărcată);
+// - quality: { brightness, sharpness, issues } din verificarea calității (quality.js), sau null.
+export function savePhoto(blob, { takenAt, source = 'camera', quality = null } = {}) {
   const photo = {
     blob: blob,
     createdAt: takenAt ?? new Date().toISOString(),
@@ -133,7 +134,7 @@ export function savePhoto(blob, { takenAt, source = 'camera' } = {}) {
     contour: null,  // punctele conturului desenat de utilizator
     area: null,     // suprafața în pixeli pătrați
     length: null,   // lungimea în pixeli
-    quality: null   // claritate, luminozitate, scor de comparabilitate
+    quality: quality // luminozitate, claritate și problemele găsite (quality.js)
   };
   return run(STORE_PHOTOS, 'readwrite', store => store.add(photo)); // întoarce id-ul nou
 }
