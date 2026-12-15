@@ -8,6 +8,7 @@ import { getAllPhotos } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDay, formatShortDay } from '../services/format.js';
 import { THRESHOLDS, compareMeasurement, formatChange } from '../services/thresholds.js';
+import { measurementValue, formatMeasurement } from '../services/calibration.js';
 
 export default function ComparePage() {
   const [photos, setPhotos] = useState(null); // null cât timp se încarcă
@@ -113,28 +114,43 @@ function AreaDifference({ before, after }) {
     return <p className="muted">Desenează conturul pe ambele poze ca să vezi și diferența de suprafață.</p>;
   }
 
+  // În milimetri doar dacă ambele poze sunt calibrate; altfel în pixeli
+  const bothCalibrated = Boolean(before.mmPerPx && after.mmPerPx);
+  const area = () => ({
+    before: measurementValue(before, 'area', bothCalibrated),
+    after: measurementValue(after, 'area', bothCalibrated)
+  });
+  const length = () => ({
+    before: measurementValue(before, 'length', bothCalibrated),
+    after: measurementValue(after, 'length', bothCalibrated)
+  });
+  const areas = area();
+  const lengths = length();
+
   return (
     <>
       <div className="detail-card">
         <MeasurementRow
           label="Suprafața"
-          unit="px²"
-          before={before.area}
-          after={after.area}
+          unit={areas.before.unit}
+          before={areas.before.value}
+          after={areas.after.value}
           threshold={THRESHOLDS.area}
         />
         {before.length && after.length && (
           <MeasurementRow
             label="Lungimea"
-            unit="px"
-            before={before.length}
-            after={after.length}
+            unit={lengths.before.unit}
+            before={lengths.before.value}
+            after={lengths.after.value}
             threshold={THRESHOLDS.length}
           />
         )}
       </div>
       <p className="hint">
-        Măsurătorile sunt în pixeli, deci se pot compara corect doar pozele făcute de la aceeași distanță.
+        {bothCalibrated
+          ? 'Măsurătorile sunt în milimetri, calculate cu moneda de referință din fiecare poză.'
+          : 'Măsurătorile sunt în pixeli, deci se pot compara corect doar pozele făcute de la aceeași distanță. Calibrarea cu monedă pe ambele poze le transformă în milimetri.'}
       </p>
     </>
   );
@@ -143,7 +159,7 @@ function AreaDifference({ before, after }) {
 // Un rând: valoarea înainte, valoarea după și verdictul
 function MeasurementRow({ label, unit, before, after, threshold }) {
   const { change, significant } = compareMeasurement(before, after, threshold);
-  const format = value => `${Math.round(value).toLocaleString('ro-RO')} ${unit}`;
+  const format = value => formatMeasurement(value, unit);
 
   let verdict = null;
   if (significant === true || significant === null) {

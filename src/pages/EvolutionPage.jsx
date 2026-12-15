@@ -10,6 +10,7 @@ import { downloadFile } from '../services/download.js';
 import { countText, formatShortDay, toDateInputValue } from '../services/format.js';
 import { summarize } from '../services/history.js';
 import { THRESHOLDS } from '../services/thresholds.js';
+import { allCalibrated } from '../services/calibration.js';
 import { METRICS, measurementRows } from '../services/chart.js';
 import EvolutionChart from '../components/EvolutionChart.jsx';
 
@@ -36,7 +37,8 @@ export default function EvolutionPage() {
   }
 
   const summary = summarize(photos);
-  const rows = measurementRows(photos, THRESHOLDS);
+  const inMm = allCalibrated(photos);
+  const rows = measurementRows(photos, THRESHOLDS, inMm);
 
   return (
     <section>
@@ -72,7 +74,7 @@ export default function EvolutionPage() {
             ))}
           </div>
           <EvolutionChart photos={photos} metric={metric} threshold={THRESHOLDS[metric]} />
-          <MeasurementList rows={rows} />
+          <MeasurementList rows={rows} inMm={inMm} />
         </>
       )}
 
@@ -102,22 +104,24 @@ export default function EvolutionPage() {
         </button>
       </div>
       <p className="hint">
-        Fișierul CSV are data, suprafața și lungimea fiecărei poze și se deschide în Excel.
+        Fișierul CSV are data, suprafața și lungimea fiecărei poze (în pixeli, iar la pozele calibrate și în milimetri) și se deschide în Excel.
       </p>
     </section>
   );
 }
 
 // Lista măsurătorilor, cele mai noi primele, fiecare comparată cu cea dinainte
-function MeasurementList({ rows }) {
-  const format = value => Math.round(value).toLocaleString('ro-RO');
+function MeasurementList({ rows, inMm }) {
+  const format = value => (inMm && value < 100
+    ? value.toLocaleString('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : Math.round(value).toLocaleString('ro-RO'));
   return (
     <div className="detail-card">
       {rows.map(row => (
         <div key={row.id} className="detail-row" style={{ flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
             <strong>{formatShortDay(row.date)}</strong>
-            <span>{format(row.area)} px² · {format(row.length)} px</span>
+            <span>{format(row.area)} {inMm ? 'mm²' : 'px²'} · {format(row.length)} {inMm ? 'mm' : 'px'}</span>
           </div>
           <span className="muted" style={{ fontSize: '0.85rem', textAlign: 'left' }}>
             {row.areaChange === null

@@ -7,6 +7,7 @@ import { deletePhoto, getPhoto } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDate } from '../services/format.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
+import { toMillimetres } from '../services/calibration.js';
 
 export default function PhotoDetailPage() {
   const { id } = useParams(); // id-ul pozei, din adresa /poza/:id
@@ -31,6 +32,8 @@ export default function PhotoDetailPage() {
       navigate('/istoric');
     }
   }
+
+  const mm = toMillimetres(photo); // null dacă poza nu e calibrată sau nu are contur
 
   if (photo === undefined) return null;
   if (photo === null) {
@@ -74,11 +77,30 @@ export default function PhotoDetailPage() {
           <span className="muted">Sursa</span>
           <span>{photo.source === 'galerie' ? 'Încărcată din galerie' : 'Cameră, cu ghidaj'}</span>
         </div>
+        {photo.mmPerPx ? (
+          <div className="detail-row">
+            <span className="muted">Calibrare</span>
+            <span>{photo.mmPerPx.toLocaleString('ro-RO', { maximumFractionDigits: 4 })} mm / pixel</span>
+          </div>
+        ) : null}
+        {mm ? (
+          <>
+            <div className="detail-row">
+              <span className="muted">Suprafață</span>
+              <span>{formatMm(mm.areaMm2)} mm² <span className="muted">({formatNumber(photo.area)} px²)</span></span>
+            </div>
+            <div className="detail-row">
+              <span className="muted">Lungime</span>
+              <span>{formatMm(mm.lengthMm)} mm <span className="muted">({formatNumber(photo.length)} px)</span></span>
+            </div>
+          </>
+        ) : (
         <div className="detail-row">
           <span className="muted">Suprafață relativă</span>
           <span>{photo.area ? `${formatNumber(photo.area)} px²` : 'Conturul nu este desenat încă'}</span>
         </div>
-        {photo.length ? (
+        )}
+        {!mm && photo.length ? (
           <div className="detail-row">
             <span className="muted">Lungime relativă</span>
             <span>{formatNumber(photo.length)} px</span>
@@ -86,12 +108,16 @@ export default function PhotoDetailPage() {
         ) : null}
       </div>
 
-      {photo.area ? (
+      {photo.area && !mm ? (
         <p className="hint">
           Valorile sunt relative, în pixeli: pot fi comparate doar între poze făcute
-          de la o distanță și dintr-un unghi asemănătoare.
+          de la aceeași distanță și din același unghi. Prin calibrarea scării cu un obiect de referință, valorile se exprimă în milimetri.
         </p>
       ) : null}
+
+      <button className="btn btn-full" onClick={() => navigate(`/poza/${photo.id}/calibrare`)}>
+        {photo.mmPerPx ? 'Recalibrează scara' : 'Calibrează scara'}
+      </button>
 
       <div className="actions">
         <button className="btn btn-danger" onClick={handleDelete}>Șterge poza</button>
@@ -101,6 +127,12 @@ export default function PhotoDetailPage() {
       </div>
     </section>
   );
+}
+
+// 36.44 → „36,4”; 1234.5 → „1.235”
+function formatMm(value) {
+  const digits = value < 100 ? 1 : 0;
+  return value.toLocaleString('ro-RO', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 // 12345.6 → „12.346” (cu separatorul de mii din română)

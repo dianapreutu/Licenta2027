@@ -6,12 +6,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { METRICS, buildChart, describePoint, measuredSeries } from '../services/chart.js';
+import { allCalibrated } from '../services/calibration.js';
 import { formatShortDay } from '../services/format.js';
 import '../chart.css';
 
 const HEIGHT = 250;
 const MARGINS = { left: 48, right: 18, top: 16, bottom: 32 };
 const format = value => Math.round(value).toLocaleString('ro-RO');
+// valoarea mare din cartonaș: în mm, valorile mici păstrează o zecimală
+const formatValue = (value, unit) => (unit.startsWith('mm') && value < 100
+  ? value.toLocaleString('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  : format(value));
 
 export default function EvolutionChart({ photos, metric, threshold }) {
   const wrapRef = useRef(null);
@@ -30,9 +35,11 @@ export default function EvolutionChart({ photos, metric, threshold }) {
   // la schimbarea măsurătorii se revine la ultimul punct
   useEffect(() => setPicked(null), [metric]);
 
-  const series = measuredSeries(photos, metric);
+  const inMm = allCalibrated(photos); // în mm doar dacă toate pozele măsurate sunt calibrate
+  const series = measuredSeries(photos, metric, inMm);
   const chart = buildChart(series, threshold, { width, height: HEIGHT, ...MARGINS });
-  const { label, unit } = METRICS[metric];
+  const { label } = METRICS[metric];
+  const unit = inMm ? (metric === 'area' ? 'mm²' : 'mm') : METRICS[metric].unit;
 
   if (!chart) {
     return <p className="muted">Graficul apare după ce ai cel puțin două poze cu contur desenat.</p>;
@@ -60,7 +67,7 @@ export default function EvolutionChart({ photos, metric, threshold }) {
       <div className="evo-head">
         <div>
           <p className="evo-label">{label} · {formatShortDay(current.date)}</p>
-          <p className="evo-value">{format(current.value)}<small>{unit}</small></p>
+          <p className="evo-value">{formatValue(current.value, unit)}<small>{unit}</small></p>
         </div>
         <span className={`evo-chip${verdict.significant ? ' strong' : ''}`}>
           {verdict.reference ? 'Referința' : `Față de prima: ${verdict.text}`}
@@ -74,7 +81,7 @@ export default function EvolutionChart({ photos, metric, threshold }) {
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
-        aria-label={`${label} în timp, de la ${format(points[0].value)} ${unit} la ${format(points[points.length - 1].value)} ${unit}`}
+        aria-label={`${label} în timp, de la ${formatValue(points[0].value, unit)} ${unit} la ${formatValue(points[points.length - 1].value, unit)} ${unit}`}
         onPointerDown={pick}
         onPointerMove={event => { if (event.buttons || event.pointerType === 'mouse') pick(event); }}
       >
