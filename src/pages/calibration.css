@@ -1,0 +1,5 @@
+/* Stiluri pentru ecranul de calibrare cu monedă */
+.calibration-fields {
+  grid-template-columns: 1fr;
+  margin-top: 16px;
+}

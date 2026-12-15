@@ -3,6 +3,7 @@
 // ca să poată fi testate separat). Graficul în sine e desenat în components/EvolutionChart.jsx.
 
 import { compareMeasurement, formatChange } from './thresholds.js';
+import { measurementValue } from './calibration.js';
 
 // Cele două măsurători urmărite în timp
 export const METRICS = {
@@ -12,11 +13,12 @@ export const METRICS = {
 
 // Pozele care au valoarea cerută (suprafață sau lungime), în ordine cronologică (cele mai vechi primele).
 // Pozele fără contur nu intră.
-export function measuredSeries(photos, metric) {
+// Cu inMm = true valorile sunt în mm / mm² (doar pentru pozele calibrate; vezi calibration.js).
+export function measuredSeries(photos, metric, inMm = false) {
   return photos
     .filter(photo => Number.isFinite(photo[metric]) && photo[metric] > 0)
     .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-    .map(photo => ({ id: photo.id, date: photo.createdAt, value: photo[metric] }));
+    .map(photo => ({ id: photo.id, date: photo.createdAt, value: measurementValue(photo, metric, inMm).value }));
 }
 
 // Pregătește tot ce trebuie desenat: pozițiile punctelor, banda de variație, liniile de ajutor.
@@ -93,21 +95,28 @@ export function describeChange({ change, significant }) {
 
 // Rândurile listei de măsurători, cele mai noi primele. Fiecare se compară cu măsurătoarea anterioară
 // (cea mai veche nu are cu ce). Pozele fără contur nu apar.
-export function measurementRows(photos, thresholds) {
+export function measurementRows(photos, thresholds, inMm = false) {
   const measured = photos
     .filter(photo => Number.isFinite(photo.area) && photo.area > 0 && Number.isFinite(photo.length) && photo.length > 0)
     .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
+  // Valorile din rânduri sunt în mm când inMm e adevărat; comparațiile se fac pe aceleași valori
+  const values = measured.map(photo => ({
+    area: measurementValue(photo, 'area', inMm).value,
+    length: measurementValue(photo, 'length', inMm).value
+  }));
+
   return measured
     .map((photo, index) => {
-      const previous = measured[index - 1];
+      const previous = values[index - 1];
+      const current = values[index];
       return {
         id: photo.id,
         date: photo.createdAt,
-        area: photo.area,
-        length: photo.length,
-        areaChange: previous ? describeChange(compareMeasurement(previous.area, photo.area, thresholds.area)) : null,
-        lengthChange: previous ? describeChange(compareMeasurement(previous.length, photo.length, thresholds.length)) : null
+        area: current.area,
+        length: current.length,
+        areaChange: previous ? describeChange(compareMeasurement(previous.area, current.area, thresholds.area)) : null,
+        lengthChange: previous ? describeChange(compareMeasurement(previous.length, current.length, thresholds.length)) : null
       };
     })
     .reverse();

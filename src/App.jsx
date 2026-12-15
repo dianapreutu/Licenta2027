@@ -12,6 +12,7 @@ import JournalPage from './pages/JournalPage.jsx';
 import WelcomePage from './pages/WelcomePage.jsx';
 import BackupPage from './pages/BackupPage.jsx';
 import ContourPage from './pages/ContourPage.jsx';
+import CalibrationPage from './pages/CalibrationPage.jsx';
 import ComparePage from './pages/ComparePage.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import { GuardedLink } from './components/GuardedLink.jsx';
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/camera" element={<CameraPage />} />
           <Route path="/poza/:id" element={<PhotoDetailPage />} />
           <Route path="/poza/:id/contur" element={<ContourPage />} />
+          <Route path="/poza/:id/calibrare" element={<CalibrationPage />} />
           <Route path="/evolutie" element={<EvolutionPage />} />
           <Route path="/comparatie" element={<ComparePage />} />
           <Route path="/jurnal" element={<JournalPage />} />
