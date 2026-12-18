@@ -9,6 +9,7 @@ import { startCamera, stopCamera, capturePhoto } from '../services/camera.js';
 import { getAllPhotos, savePhoto } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { toDateTimeInputValue } from '../services/format.js';
+import { measureBlob, ISSUE_MESSAGES } from '../services/quality.js';
 
 export default function CameraPage() {
   const videoRef = useRef(null);          // elementul <video> cu imaginea live
@@ -26,6 +27,9 @@ export default function CameraPage() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  // Rezultatul verificării calității pozei din previzualizare: null = încă se verifică / nu se poate verifica
+  const [quality, setQuality] = useState(null);
+
   const overlayUrl = useObjectUrl(lastPhoto?.blob);
   const previewUrl = useObjectUrl(captured);
 
@@ -33,6 +37,15 @@ export default function CameraPage() {
   useEffect(() => {
     getAllPhotos().then(photos => setLastPhoto(photos[0] ?? null));
   }, []);
+
+  // De fiecare dată când apare o poză în previzualizare, îi verificăm luminozitatea și claritatea
+  useEffect(() => {
+    setQuality(null);
+    if (!captured) return;
+    let cancelled = false;
+    measureBlob(captured).then(result => { if (!cancelled) setQuality(result); });
+    return () => { cancelled = true; };
+  }, [captured]);
 
   // Pornește camera cât timp suntem în pasul 1 și o oprește când ieșim din el
   useEffect(() => {
@@ -86,7 +99,8 @@ export default function CameraPage() {
   async function handleSave() {
     await savePhoto(captured, {
       takenAt: new Date(takenAt).toISOString(),
-      source: fromGallery ? 'galerie' : 'camera'
+      source: fromGallery ? 'galerie' : 'camera',
+      quality
     });
     navigate('/istoric');
   }
@@ -106,6 +120,17 @@ export default function CameraPage() {
             onChange={event => setTakenAt(event.target.value)}
           />
         </label>
+
+        {quality && quality.issues.length > 0 && (
+          <div className="status status-error" role="alert">
+            {quality.issues.map(issue => <p key={issue} style={{ margin: 0 }}>{ISSUE_MESSAGES[issue]}</p>)}
+            <p style={{ margin: '6px 0 0' }}>
+              {fromGallery
+                ? 'Poți salva poza, dar va fi marcată ca nesigură.'
+                : 'Îți recomand să o refaci.'}
+            </p>
+          </div>
+        )}
 
         {fromGallery && (
           <p className="hint">

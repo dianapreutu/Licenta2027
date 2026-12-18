@@ -8,6 +8,7 @@ import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDate } from '../services/format.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
 import { toMillimetres } from '../services/calibration.js';
+import { ISSUE_MESSAGES } from '../services/quality.js';
 
 export default function PhotoDetailPage() {
   const { id } = useParams(); // id-ul pozei, din adresa /poza/:id
@@ -77,6 +78,12 @@ export default function PhotoDetailPage() {
           <span className="muted">Sursa</span>
           <span>{photo.source === 'galerie' ? 'Încărcată din galerie' : 'Cameră, cu ghidaj'}</span>
         </div>
+        {photo.quality ? (
+          <div className="detail-row">
+            <span className="muted">Calitatea pozei</span>
+            <span>{photo.quality.issues.length === 0 ? 'bună' : 'nesigură'}</span>
+          </div>
+        ) : null}
         {photo.mmPerPx ? (
           <div className="detail-row">
             <span className="muted">Calibrare</span>
@@ -112,6 +119,12 @@ export default function PhotoDetailPage() {
         <p className="hint">
           Valorile sunt relative, în pixeli: pot fi comparate doar între poze făcute
           de la aceeași distanță și din același unghi. Prin calibrarea scării cu un obiect de referință, valorile se exprimă în milimetri.
+        </p>
+      ) : null}
+
+      {photo.quality && photo.quality.issues.length > 0 ? (
+        <p className="hint">
+          {photo.quality.issues.map(issue => ISSUE_MESSAGES[issue]).join(' ')} Măsurătorile ei pot fi mai puțin precise.
         </p>
       ) : null}
 

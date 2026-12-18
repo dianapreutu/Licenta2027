@@ -71,7 +71,7 @@ Licenta2027/
 │   │   ├── download.js          descărcarea unui fișier pe dispozitiv
 │   │   ├── format.js            formatarea datelor
 │   │   ├── history.js           rezumatul pozelor (ziua de monitorizare)
-│   │   ├── quality.js           verificarea calității pozei
+│   │   ├── quality.js           verificarea calității pozei: luminozitate și claritate (cu teste)
 │   │   ├── storage.js           salvarea datelor în IndexedDB
 │   │   ├── thresholds.js        pragurile de variație și compararea a două măsurători (cu teste)
 │   │   ├── unsavedGuard.js      paznicul care oprește plecarea dintr-un ecran cu modificări nesalvate
@@ -129,9 +129,9 @@ Se bifează `[x]` pe măsură ce sunt terminate.
 - [x] Ecranul Acasă: ultima poză, îngrijirile în curs, „Despre aplicație”, plăcile „Explorează”
 - [x] Pagina de început și sigla aplicației
 #### 2. Verificări simple de calitate (`src/services/quality.js`)
-- [ ] Luminozitate: media pixelilor; avertizare la poze prea întunecate sau supraexpuse
-- [ ] Claritate: diferențele dintre pixelii vecini; avertizare la poze mișcate
-- [ ] La cameră: „Refă poza”; la galerie: „Alege altă poză” sau salvare marcată ca nesigură
+- [x] Luminozitate: media pixelilor; avertizare la poze prea întunecate sau supraexpuse
+- [x] Claritate: varianța filtrului Laplace; avertizare la poze mișcate (praguri provizorii)
+- [x] La cameră: „Refă poza”; la galerie: salvare marcată ca nesigură
 #### 3. Delimitarea cicatricii și suprafața relativă (`src/services/contour.js`)
 - [x] Desenarea conturului cu degetul pe poză (canvas)
 - [x] Corectarea / refacerea conturului
