@@ -291,5 +291,36 @@ export const en = {
   'backup.wrongPassword': 'The password is wrong or the file is damaged.',
 
   // Fereastra de confirmare
-  'dialog.confirm': 'Confirm'
+  'dialog.confirm': 'Confirm',
+
+  // Raport pentru medic
+  'report.open': 'Report for your doctor',
+  'report.title': 'Progress report',
+  'report.generated': 'Generated on {date}',
+  'report.back': '‹ Progress',
+  'report.print': 'Print or save as PDF',
+  'report.includePhotos': 'Include photos (first and latest)',
+  'report.empty': 'The report appears once you have at least one photo.',
+  'report.summary': 'Summary',
+  'report.period': 'Period',
+  'report.periodValue': '{from} – {to}',
+  'report.days': 'Days of monitoring',
+  'report.unit': 'Unit of the measurements',
+  'report.unitMm': 'millimetres (all photos are calibrated)',
+  'report.unitPx': 'pixels (relative values)',
+  'report.photos': 'Photos',
+  'report.first': 'First photo',
+  'report.last': 'Latest photo',
+  'report.charts': 'Measurements over time',
+  'report.chartsNeedTwo': 'The charts appear once at least two photos have a drawn contour.',
+  'report.table': 'Measurements',
+  'report.noMeasurements': 'No photo has a drawn contour yet.',
+  'report.change': 'Compared with the previous photo',
+  'report.changeCell': 'area {area}, length {length}',
+  'report.care': 'Care',
+  'report.noCare': 'No care entries logged.',
+  'report.symptoms': 'Symptoms (scale 1–10)',
+  'report.noSymptoms': 'No symptoms logged.',
+  'report.notes': 'Notes',
+  'report.disclaimer': 'The measurements were made by the user with the Scar Monitor app from photos and are approximate. This report is not a diagnosis and does not replace a medical consultation.'
 };

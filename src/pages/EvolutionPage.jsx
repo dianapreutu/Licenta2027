@@ -108,6 +108,7 @@ export default function EvolutionPage() {
         </button>
       </div>
       <p className="hint">{t('evolution.csvHint')}</p>
+      <Link to="/raport" className="btn btn-full">{t('report.open')}</Link>
     </section>
   );
 }

@@ -1,0 +1,75 @@
+/* Raportul pentru medic (pages/ReportPage.jsx).
+   Pe ecran arată ca o foaie albă, chiar și în tema întunecată; la tipărire dispar antetul, bara de jos și butoanele. */
+
+.report-controls { display: grid; gap: 10px; margin-bottom: 14px; }
+.report-check { display: flex; align-items: center; gap: 8px; color: var(--color-muted); font-size: 0.92rem; }
+.report-check input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+
+/* Culorile foii: mereu cele deschise, indiferent de temă */
+.report {
+  --color-primary: #b84f6d;
+  --color-primary-dark: #7a3a52;
+  --color-heading: #5b2a3c;
+  --color-soft: #f6e1e7;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #3d2a31;
+  --color-muted: #7a6571;
+  --color-border: #e5c3cf;
+  --color-primary-fill: #b84f6d;
+  background: #ffffff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.report-head { border-bottom: 2px solid var(--color-primary); padding-bottom: 10px; margin-bottom: 4px; }
+.report-head h1 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; color: var(--color-heading); }
+.report-head p { margin: 4px 0 0; color: var(--color-muted); font-size: 0.88rem; }
+
+.report h2 {
+  margin: 22px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--color-heading);
+  break-after: avoid;
+}
+
+.report-facts { margin: 0; display: grid; gap: 6px; }
+.report-facts div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border); padding-bottom: 6px; }
+.report-facts dt { color: var(--color-muted); }
+.report-facts dd { margin: 0; font-weight: 700; text-align: right; }
+
+.report-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.report-photo { margin: 0; break-inside: avoid; }
+.report-photo .contour-wrapper { border-radius: 10px; }
+.report-photo figcaption { margin-top: 6px; font-size: 0.82rem; color: var(--color-muted); }
+
+.report-charts { display: grid; gap: 12px; }
+.report .evo-card { box-shadow: none; break-inside: avoid; }
+.report .evo-card .hint { display: none; } /* „Atinge graficul…” nu are sens pe hârtie */
+
+.report-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; break-inside: auto; }
+.report-table th { text-align: left; color: var(--color-muted); font-weight: 700; border-bottom: 2px solid var(--color-border); padding: 6px 6px 6px 0; }
+.report-table td { border-bottom: 1px solid var(--color-border); padding: 6px 6px 6px 0; vertical-align: top; }
+.report-table tr { break-inside: avoid; }
+
+.report-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.9rem; }
+.report-notes { color: var(--color-muted); }
+.report-muted { margin: 0; color: var(--color-muted); }
+.report-disclaimer { margin: 22px 0 0; padding-top: 10px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.8rem; }
+
+/* ---------- Tipărire ---------- */
+@media print {
+  @page { margin: 14mm; }
+  html, body, .app { background: #ffffff !important; }
+  .app::before, .app::after { display: none; }
+  .app-header, .bottom-nav, .report-controls { display: none !important; }
+  .app.with-nav main, .app main { padding: 0 !important; }
+  .report { border: none; box-shadow: none; border-radius: 0; padding: 0; }
+  .report, .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .evo-line, .evo-area, .evo-dot { animation: none !important; }
+  .evo-line { stroke-dashoffset: 0 !important; }
+}
