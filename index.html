@@ -6,6 +6,17 @@
   <meta name="theme-color" content="#c0607a">
   <title>Scar Monitor</title>
 
+  <!-- Tema întunecată: se alege înainte de afișare, ca pagina să nu clipească pe fundal deschis -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('scarmonitor-theme');
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Fișierul manifest face aplicația instalabilă pe ecranul principal (PWA) -->
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icons/icon-192.png">
