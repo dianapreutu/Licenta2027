@@ -8,16 +8,15 @@ import { deleteEverything } from '../services/storage.js';
 import { downloadFile } from '../services/download.js';
 import { countText, toDateInputValue } from '../services/format.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
+import { useT } from '../i18n/LanguageContext.js';
 
 const MIN_PASSWORD = 8;
 
 export default function BackupPage() {
+  const t = useT();
   return (
     <section>
-      <p className="muted backup-intro">
-        Datele tale sunt păstrate doar pe acest dispozitiv. Ca să le muți pe alt telefon sau
-        laptop, exportă-le într-un fișier protejat cu parolă, apoi importă fișierul acolo.
-      </p>
+      <p className="muted backup-intro">{t('backup.intro')}</p>
       <ExportSection />
       <ImportSection />
       <DeleteSection />
@@ -28,6 +27,7 @@ export default function BackupPage() {
 // ---------- Export ----------
 
 function ExportSection() {
+  const t = useT();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [status, setStatus] = useState(null); // { type: 'ok' | 'error' | 'busy', text }
@@ -35,40 +35,40 @@ function ExportSection() {
   async function handleExport(event) {
     event.preventDefault();
     if (password.length < MIN_PASSWORD) {
-      setStatus({ type: 'error', text: `Parola trebuie să aibă cel puțin ${MIN_PASSWORD} caractere.` });
+      setStatus({ type: 'error', text: t('backup.passwordShort', { min: MIN_PASSWORD }) });
       return;
     }
     if (password !== confirm) {
-      setStatus({ type: 'error', text: 'Cele două parole nu coincid.' });
+      setStatus({ type: 'error', text: t('backup.passwordMismatch') });
       return;
     }
 
-    setStatus({ type: 'busy', text: 'Se criptează datele…' });
+    setStatus({ type: 'busy', text: t('backup.encrypting') });
     try {
       const file = await exportData(password);
       downloadFile(file, `scar-monitor-backup-${toDateInputValue(new Date())}.json`);
       setPassword('');
       setConfirm('');
-      setStatus({ type: 'ok', text: 'Backup-ul a fost salvat. Păstrează parola: fără ea, fișierul nu poate fi deschis.' });
+      setStatus({ type: 'ok', text: t('backup.exported') });
     } catch {
-      setStatus({ type: 'error', text: 'Exportul nu a reușit. Încearcă din nou.' });
+      setStatus({ type: 'error', text: t('backup.exportFailed') });
     }
   }
 
   return (
     <form className="form-card" onSubmit={handleExport}>
-      <h3>Exportă datele</h3>
-      <p className="hint">Pozele, îngrijirile și simptomele, într-un singur fișier criptat.</p>
+      <h3>{t('backup.exportTitle')}</h3>
+      <p className="hint">{t('backup.exportHint')}</p>
       <label className="field">
-        Parolă (minim {MIN_PASSWORD} caractere)
+        {t('backup.password', { min: MIN_PASSWORD })}
         <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" required />
       </label>
       <label className="field">
-        Confirmă parola
+        {t('backup.confirmPassword')}
         <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" required />
       </label>
       <button className="btn btn-primary btn-full" type="submit" disabled={status?.type === 'busy'}>
-        Exportă datele
+        {t('backup.exportTitle')}
       </button>
       <StatusMessage status={status} />
     </form>
@@ -78,6 +78,7 @@ function ExportSection() {
 // ---------- Import ----------
 
 function ImportSection() {
+  const t = useT();
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [password, setPassword] = useState('');
@@ -90,21 +91,24 @@ function ImportSection() {
     event.preventDefault();
     if (mode === 'replace') {
       const ok = await confirm({
-        title: 'Înlocuiești datele?',
-        message: 'Pozele, îngrijirile și simptomele de pe acest dispozitiv vor fi șterse și înlocuite cu cele din fișier.',
-        confirmLabel: 'Înlocuiește'
+        title: t('backup.replaceTitle'),
+        message: t('backup.replaceMessage'),
+        confirmLabel: t('backup.replaceConfirm')
       });
       if (!ok) return;
     }
 
-    setStatus({ type: 'busy', text: 'Se decriptează datele…' });
+    setStatus({ type: 'busy', text: t('backup.decrypting') });
     try {
       const counts = await importData(file, password, mode === 'replace');
       setPassword('');
       setStatus({
         type: 'ok',
-        text: `Am importat ${countText(counts.photos, 'poză', 'poze')}, ${countText(counts.care, 'îngrijire', 'îngrijiri')} ` +
-          `și ${countText(counts.symptoms, 'înregistrare', 'înregistrări')} de simptome.`
+        text: t('backup.imported', {
+          photos: countText(counts.photos, t('unit.photo.one'), t('unit.photo.many')),
+          care: countText(counts.care, t('unit.care.one'), t('unit.care.many')),
+          symptoms: countText(counts.symptoms, t('unit.symptomEntry.one'), t('unit.symptomEntry.many'))
+        })
       });
     } catch (error) {
       setStatus({ type: 'error', text: error.message });
@@ -114,34 +118,34 @@ function ImportSection() {
   return (
     <form className="form-card backup-import" onSubmit={handleImport}>
       {confirmDialog}
-      <h3>Importă un backup</h3>
+      <h3>{t('backup.importTitle')}</h3>
       <label className="field">
-        Fișierul de backup
+        {t('backup.file')}
         <input type="file" accept=".json,application/json" onChange={e => setFile(e.target.files[0] ?? null)} required />
       </label>
       <label className="field">
-        Parola fișierului
+        {t('backup.filePassword')}
         <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
       </label>
 
       <fieldset className="choice">
-        <legend>Ce se întâmplă cu datele de pe acest dispozitiv?</legend>
+        <legend>{t('backup.modeLegend')}</legend>
         <label>
           <input type="radio" name="mode" checked={mode === 'add'} onChange={() => setMode('add')} />
-          Le păstrez și adaug datele din fișier
+          {t('backup.modeAdd')}
         </label>
         <label>
           <input type="radio" name="mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
-          Le înlocuiesc cu datele din fișier
+          {t('backup.modeReplace')}
         </label>
       </fieldset>
 
       <button className="btn btn-primary btn-full" type="submit" disabled={!file || status?.type === 'busy'}>
-        Importă datele
+        {t('backup.import')}
       </button>
       <StatusMessage status={status} />
       {status?.type === 'ok' && (
-        <button className="btn btn-full" type="button" onClick={() => navigate('/istoric')}>Vezi istoricul</button>
+        <button className="btn btn-full" type="button" onClick={() => navigate('/istoric')}>{t('backup.viewHistory')}</button>
       )}
     </form>
   );
@@ -150,37 +154,34 @@ function ImportSection() {
 // ---------- Ștergerea tuturor datelor ----------
 
 function DeleteSection() {
+  const t = useT();
   const [status, setStatus] = useState(null);
 
   const [confirmDialog, confirm] = useConfirm();
 
   async function handleDelete() {
     const ok = await confirm({
-      title: 'Ștergi toate datele?',
-      message: 'Toate pozele, îngrijirile și simptomele de pe acest dispozitiv vor fi șterse definitiv. ' +
-        'Dacă nu ai un backup, nu mai pot fi recuperate.',
-      confirmLabel: 'Șterge tot'
+      title: t('backup.deleteAskTitle'),
+      message: t('backup.deleteAskMessage'),
+      confirmLabel: t('backup.deleteAskConfirm')
     });
     if (!ok) return;
 
     try {
       await deleteEverything();
-      setStatus({ type: 'ok', text: 'Toate datele au fost șterse de pe acest dispozitiv.' });
+      setStatus({ type: 'ok', text: t('backup.deleted') });
     } catch {
-      setStatus({ type: 'error', text: 'Ștergerea nu a reușit. Încearcă din nou.' });
+      setStatus({ type: 'error', text: t('backup.deleteFailed') });
     }
   }
 
   return (
     <div className="form-card backup-import">
       {confirmDialog}
-      <h3>Șterge toate datele</h3>
-      <p className="hint">
-        Pentru când predai telefonul sau vrei să o iei de la capăt. Fă mai întâi un backup,
-        dacă vrei să păstrezi datele.
-      </p>
+      <h3>{t('backup.deleteTitle')}</h3>
+      <p className="hint">{t('backup.deleteHint')}</p>
       <button className="btn btn-danger btn-full" type="button" onClick={handleDelete}>
-        Șterge toate datele
+        {t('backup.deleteTitle')}
       </button>
       <StatusMessage status={status} />
     </div>

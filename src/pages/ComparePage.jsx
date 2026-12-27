@@ -9,8 +9,10 @@ import { useObjectUrl } from '../services/useObjectUrl.js';
 import { formatDay, formatShortDay } from '../services/format.js';
 import { THRESHOLDS, compareMeasurement, formatChange } from '../services/thresholds.js';
 import { measurementValue, formatMeasurement } from '../services/calibration.js';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function ComparePage() {
+  const t = useT();
   const [photos, setPhotos] = useState(null); // null cât timp se încarcă
   const [beforeId, setBeforeId] = useState(null);
   const [afterId, setAfterId] = useState(null);
@@ -32,9 +34,9 @@ export default function ComparePage() {
   if (photos.length < 2) {
     return (
       <section className="empty-state">
-        <p className="empty-title">Ai nevoie de cel puțin două poze</p>
-        <p className="muted">Comparația apare după ce salvezi a doua poză a cicatricii.</p>
-        <Link to="/camera" className="btn btn-primary">Fă o poză</Link>
+        <p className="empty-title">{t('compare.needTwoTitle')}</p>
+        <p className="muted">{t('compare.needTwoText')}</p>
+        <Link to="/camera" className="btn btn-primary">{t('history.takePhoto')}</Link>
       </section>
     );
   }
@@ -44,15 +46,15 @@ export default function ComparePage() {
 
   return (
     <section>
-      <h2 className="page-title">Înainte și după</h2>
+      <h2 className="page-title">{t('compare.title')}</h2>
 
       <div className="field-row">
-        <PhotoSelect label="Înainte" photos={photos} value={beforeId} onChange={setBeforeId} />
-        <PhotoSelect label="După" photos={photos} value={afterId} onChange={setAfterId} />
+        <PhotoSelect label={t('compare.before')} photos={photos} value={beforeId} onChange={setBeforeId} />
+        <PhotoSelect label={t('compare.after')} photos={photos} value={afterId} onChange={setAfterId} />
       </div>
 
       <CompareSlider before={before} after={after} position={position} onChange={setPosition} />
-      <p className="hint">Trage bara spre stânga sau spre dreapta.</p>
+      <p className="hint">{t('compare.dragHint')}</p>
 
       <AreaDifference before={before} after={after} />
     </section>
@@ -75,22 +77,23 @@ function PhotoSelect({ label, photos, value, onChange }) {
 
 // Cele două poze, una peste alta. Poza „înainte” e tăiată (clip-path) până la bară.
 function CompareSlider({ before, after, position, onChange }) {
+  const t = useT();
   const beforeUrl = useObjectUrl(before.blob);
   const afterUrl = useObjectUrl(after.blob);
 
   return (
     <div className="compare">
-      {afterUrl && <img className="compare-after" src={afterUrl} alt={`După: ${formatDay(after.createdAt)}`} />}
+      {afterUrl && <img className="compare-after" src={afterUrl} alt={t('compare.afterAlt', { date: formatDay(after.createdAt) })} />}
       {beforeUrl && (
         <img
           className="compare-before"
           src={beforeUrl}
-          alt={`Înainte: ${formatDay(before.createdAt)}`}
+          alt={t('compare.beforeAlt', { date: formatDay(before.createdAt) })}
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         />
       )}
-      <span className="compare-label compare-label-left">Înainte</span>
-      <span className="compare-label compare-label-right">După</span>
+      <span className="compare-label compare-label-left">{t('compare.before')}</span>
+      <span className="compare-label compare-label-right">{t('compare.after')}</span>
       <span className="compare-line" style={{ left: `${position}%` }} aria-hidden="true" />
       {/* Un slider obișnuit, invizibil, întins peste toată poza: îl tragi oriunde pe poză */}
       <input
@@ -100,7 +103,7 @@ function CompareSlider({ before, after, position, onChange }) {
         max="100"
         value={position}
         onChange={e => onChange(Number(e.target.value))}
-        aria-label="Poziția barei de comparație"
+        aria-label={t('compare.barLabel')}
       />
     </div>
   );
@@ -110,8 +113,9 @@ function CompareSlider({ before, after, position, onChange }) {
 // Procentul apare doar dacă schimbarea depășește pragul de variație al măsurătorii;
 // sub prag, diferența se încadrează în variația normală a măsurătorii.
 function AreaDifference({ before, after }) {
+  const t = useT();
   if (!before.area || !after.area) {
-    return <p className="muted">Desenează conturul pe ambele poze ca să vezi și diferența de suprafață.</p>;
+    return <p className="muted">{t('compare.noContour')}</p>;
   }
 
   // În milimetri doar dacă ambele poze sunt calibrate; altfel în pixeli
@@ -131,7 +135,7 @@ function AreaDifference({ before, after }) {
     <>
       <div className="detail-card">
         <MeasurementRow
-          label="Suprafața"
+          label={t('compare.area')}
           unit={areas.before.unit}
           before={areas.before.value}
           after={areas.after.value}
@@ -139,7 +143,7 @@ function AreaDifference({ before, after }) {
         />
         {before.length && after.length && (
           <MeasurementRow
-            label="Lungimea"
+            label={t('compare.length')}
             unit={lengths.before.unit}
             before={lengths.before.value}
             after={lengths.after.value}
@@ -148,9 +152,7 @@ function AreaDifference({ before, after }) {
         )}
       </div>
       <p className="hint">
-        {bothCalibrated
-          ? 'Măsurătorile sunt în milimetri, calculate cu moneda de referință din fiecare poză.'
-          : 'Măsurătorile sunt în pixeli, deci se pot compara corect doar pozele făcute de la aceeași distanță. Calibrarea cu monedă pe ambele poze le transformă în milimetri.'}
+        {bothCalibrated ? t('compare.mmHint') : t('compare.pxHint')}
       </p>
     </>
   );
@@ -158,6 +160,7 @@ function AreaDifference({ before, after }) {
 
 // Un rând: valoarea înainte, valoarea după și verdictul
 function MeasurementRow({ label, unit, before, after, threshold }) {
+  const t = useT();
   const { change, significant } = compareMeasurement(before, after, threshold);
   const format = value => formatMeasurement(value, unit);
 
@@ -165,21 +168,21 @@ function MeasurementRow({ label, unit, before, after, threshold }) {
   if (significant === true || significant === null) {
     verdict = <strong>{formatChange(change)}</strong>;
   } else {
-    verdict = <span>în limita variației</span>;
+    verdict = <span>{t('chart.withinVariation')}</span>;
   }
 
   return (
     <>
       <div className="detail-row">
-        <span className="muted">{label} înainte</span>
+        <span className="muted">{t('compare.rowBefore', { label })}</span>
         <span>{format(before)}</span>
       </div>
       <div className="detail-row">
-        <span className="muted">{label} după</span>
+        <span className="muted">{t('compare.rowAfter', { label })}</span>
         <span>{format(after)}</span>
       </div>
       <div className="detail-row">
-        <span className="muted">Diferența</span>
+        <span className="muted">{t('compare.difference')}</span>
         {verdict}
       </div>
     </>

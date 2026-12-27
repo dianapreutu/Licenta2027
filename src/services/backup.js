@@ -10,6 +10,7 @@
 // 3. Fișierul conține salt-ul, iv-ul și datele criptate. Fără parolă, datele nu pot fi citite.
 
 import { getEverything, writeEverything } from './storage.js';
+import { translate } from '../i18n/store.js';
 
 const FORMAT = 'scar-monitor-backup';
 const VERSION = 1;
@@ -59,10 +60,10 @@ export async function importData(file, password, replace) {
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    throw new Error('Fișierul ales nu este un backup Scar Monitor.');
+    throw new Error(translate('backup.notBackup'));
   }
   if (parsed.format !== FORMAT) {
-    throw new Error('Fișierul ales nu este un backup Scar Monitor.');
+    throw new Error(translate('backup.notBackup'));
   }
 
   let content;
@@ -76,7 +77,7 @@ export async function importData(file, password, replace) {
     content = JSON.parse(new TextDecoder().decode(plain));
   } catch {
     // AES-GCM refuză decriptarea dacă parola e greșită sau fișierul a fost modificat
-    throw new Error('Parola nu este corectă sau fișierul este deteriorat.');
+    throw new Error(translate('backup.wrongPassword'));
   }
 
   // Textul base64 se transformă înapoi în imagini (Blob)

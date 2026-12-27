@@ -11,8 +11,10 @@ import {
 } from '../services/contour.js';
 import { setUnsavedGuard, canLeave } from '../services/unsavedGuard.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function ContourPage() {
+  const t = useT();
   const { id } = useParams();
   const navigate = useNavigate();
   const [photo, setPhoto] = useState(undefined);
@@ -39,9 +41,9 @@ export default function ContourPage() {
       return;
     }
     setUnsavedGuard(() => confirm({
-      title: 'Ieși fără să salvezi?',
-      message: 'Conturul desenat nu a fost salvat și se va pierde.',
-      confirmLabel: 'Ieși fără salvare'
+      title: t('contour.unsavedTitle'),
+      message: t('contour.unsavedMessage'),
+      confirmLabel: t('contour.unsavedConfirm')
     }));
     const warnBeforeUnload = event => { event.preventDefault(); event.returnValue = ''; };
     window.addEventListener('beforeunload', warnBeforeUnload);
@@ -105,7 +107,7 @@ export default function ContourPage() {
   async function handleSave() {
     const image = imageRef.current;
     if (!isValidContour(points, image.naturalWidth, image.naturalHeight)) {
-      setMessage('Conturul este prea mic sau incomplet. Desenează de jur împrejurul cicatricii.');
+      setMessage(t('contour.tooSmall'));
       return;
     }
     await updatePhoto(photo.id, {
@@ -130,8 +132,8 @@ export default function ContourPage() {
   if (photo === null) {
     return (
       <section className="empty-state">
-        <p className="empty-title">Poza nu mai există</p>
-        <button className="btn" onClick={() => navigate('/istoric')}>Înapoi la istoric</button>
+        <p className="empty-title">{t('photo.notFound')}</p>
+        <button className="btn" onClick={() => navigate('/istoric')}>{t('photo.backToHistory')}</button>
       </section>
     );
   }
@@ -140,19 +142,16 @@ export default function ContourPage() {
 
   return (
     <section>
-      <button className="link-back" onClick={handleBack}>‹ Înapoi la poză</button>
+      <button className="link-back" onClick={handleBack}>{t('photo.back')}</button>
 
-      <p className="hint contour-hint">
-        Trasează cu degetul conturul cicatricii, de jur împrejur, fără să ridici degetul.
-        Conturul se închide singur când ridici degetul.
-      </p>
+      <p className="hint contour-hint">{t('contour.hint')}</p>
 
       <div className="contour-wrapper">
         {imageUrl && (
           <img
             ref={imageRef}
             src={imageUrl}
-            alt="Poza cicatricii"
+            alt={t('photo.alt')}
             onLoad={() => drawContour(canvasRef.current, imageRef.current, points, false)}
             draggable={false}
           />
@@ -172,10 +171,10 @@ export default function ContourPage() {
 
       <div className="actions">
         <button className="btn" onClick={() => { setPoints([]); setMessage(''); }} disabled={points.length === 0}>
-          Șterge
+          {t('contour.clear')}
         </button>
         <button className="btn btn-primary" onClick={handleSave} disabled={!canSave}>
-          Salvează
+          {t('common.save')}
         </button>
       </div>
     </section>

@@ -8,17 +8,20 @@ import { useEffect, useRef, useState } from 'react';
 import { METRICS, buildChart, describePoint, measuredSeries } from '../services/chart.js';
 import { allCalibrated } from '../services/calibration.js';
 import { formatShortDay } from '../services/format.js';
+import { getLocale } from '../i18n/store.js';
+import { useT } from '../i18n/LanguageContext.js';
 import '../chart.css';
 
 const HEIGHT = 250;
 const MARGINS = { left: 48, right: 18, top: 16, bottom: 32 };
-const format = value => Math.round(value).toLocaleString('ro-RO');
+const format = value => Math.round(value).toLocaleString(getLocale());
 // valoarea mare din cartonaș: în mm, valorile mici păstrează o zecimală
 const formatValue = (value, unit) => (unit.startsWith('mm') && value < 100
-  ? value.toLocaleString('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  ? value.toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   : format(value));
 
 export default function EvolutionChart({ photos, metric, threshold }) {
+  const t = useT();
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(360);
   const [picked, setPicked] = useState(null); // indexul punctului ales; null = ultimul
@@ -38,11 +41,11 @@ export default function EvolutionChart({ photos, metric, threshold }) {
   const inMm = allCalibrated(photos); // în mm doar dacă toate pozele măsurate sunt calibrate
   const series = measuredSeries(photos, metric, inMm);
   const chart = buildChart(series, threshold, { width, height: HEIGHT, ...MARGINS });
-  const { label } = METRICS[metric];
+  const label = t(`metric.${metric}`);
   const unit = inMm ? (metric === 'area' ? 'mm²' : 'mm') : METRICS[metric].unit;
 
   if (!chart) {
-    return <p className="muted">Graficul apare după ce ai cel puțin două poze cu contur desenat.</p>;
+    return <p className="muted">{t('chart.needTwo')}</p>;
   }
 
   const { plot, points } = chart;
@@ -70,7 +73,7 @@ export default function EvolutionChart({ photos, metric, threshold }) {
           <p className="evo-value">{formatValue(current.value, unit)}<small>{unit}</small></p>
         </div>
         <span className={`evo-chip${verdict.significant ? ' strong' : ''}`}>
-          {verdict.reference ? 'Referința' : `Față de prima: ${verdict.text}`}
+          {verdict.reference ? t('chart.reference') : t('chart.vsFirst', { text: verdict.text })}
         </span>
       </div>
 
@@ -81,7 +84,7 @@ export default function EvolutionChart({ photos, metric, threshold }) {
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
-        aria-label={`${label} în timp, de la ${formatValue(points[0].value, unit)} ${unit} la ${formatValue(points[points.length - 1].value, unit)} ${unit}`}
+        aria-label={t('chart.aria', { label, from: formatValue(points[0].value, unit), to: formatValue(points[points.length - 1].value, unit), unit })}
         onPointerDown={pick}
         onPointerMove={event => { if (event.buttons || event.pointerType === 'mouse') pick(event); }}
       >
@@ -163,12 +166,10 @@ export default function EvolutionChart({ photos, metric, threshold }) {
       </svg>
 
       <div className="evo-legend">
-        {chart.band && <span><i className="evo-key" /> variația normală (±{percent}% în jurul primei valori)</span>}
-        <span><i className="evo-key-dot" /> schimbare peste prag</span>
+        {chart.band && <span><i className="evo-key" /> {t('chart.legendBand', { percent })}</span>}
+        <span><i className="evo-key-dot" /> {t('chart.legendDot')}</span>
       </div>
-      <p className="hint" style={{ marginBottom: 4 }}>
-        Atinge graficul ca să vezi fiecare măsurătoare.
-      </p>
+      <p className="hint" style={{ marginBottom: 4 }}>{t('chart.touchHint')}</p>
     </div>
   );
 }

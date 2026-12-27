@@ -6,8 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import { getAllPhotos } from '../services/storage.js';
 import { daysBetween, formatMonth } from '../services/format.js';
 import PhotoCard from '../components/PhotoCard.jsx';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function HistoryPage() {
+  const t = useT();
   // "photos" = lista de poze; când se schimbă, React redesenează singur ecranul
   const [photos, setPhotos] = useState([]);
   const navigate = useNavigate();
@@ -32,11 +34,8 @@ export default function HistoryPage() {
 
       {photos.length === 0 ? (
         <div className="empty-state">
-          <p className="empty-title">Încă nu ai nicio poză</p>
-          <p className="muted">
-            Fă prima poză a cicatricii sau încarcă una din galerie.
-            Pozele rămân doar pe telefonul tău.
-          </p>
+          <p className="empty-title">{t('history.emptyTitle')}</p>
+          <p className="muted">{t('history.emptyText')}</p>
         </div>
       ) : (
         groupByMonth(photos).map(group => (
@@ -53,10 +52,10 @@ export default function HistoryPage() {
 
       <div className="actions">
         <button className="btn" onClick={() => fileInputRef.current.click()}>
-          Încarcă din galerie
+          {t('history.upload')}
         </button>
         <button className="btn btn-primary" onClick={() => navigate('/camera')}>
-          Fă o poză
+          {t('history.takePhoto')}
         </button>
       </div>
 
@@ -74,6 +73,7 @@ export default function HistoryPage() {
 
 // Cardul de rezumat: de câte zile monitorizezi, câte poze ai, când a fost ultima poză.
 function Summary({ photos }) {
+  const t = useT();
   if (photos.length === 0) return null;
 
   const newest = photos[0].createdAt;
@@ -85,16 +85,16 @@ function Summary({ photos }) {
     <div className="summary-card">
       <div className="summary-item">
         <span className="summary-value">{daysBetween(oldest, now) + 1}</span>
-        <span className="summary-label">zile de monitorizare</span>
+        <span className="summary-label">{t('history.days')}</span>
       </div>
       <div className="summary-item">
         <span className="summary-value">{photos.length}</span>
-        <span className="summary-label">{photos.length === 1 ? 'poză' : 'poze'}</span>
+        <span className="summary-label">{t(photos.length === 1 ? 'unit.photo.one' : 'unit.photo.many')}</span>
       </div>
       <div className="summary-item">
-        <span className="summary-value">{sinceLast === 0 ? 'azi' : sinceLast}</span>
+        <span className="summary-value">{sinceLast === 0 ? t('home.today') : sinceLast}</span>
         <span className="summary-label">
-          {sinceLast === 0 ? 'ultima poză' : sinceLast === 1 ? 'zi de la ultima poză' : 'zile de la ultima poză'}
+          {sinceLast === 0 ? t('history.lastPhoto') : sinceLast === 1 ? t('history.dayAgo') : t('history.daysAgo')}
         </span>
       </div>
     </div>

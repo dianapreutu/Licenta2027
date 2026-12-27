@@ -37,10 +37,11 @@ export default function ThemeToggle() {
     setPreference(target);
   }
 
-  const label = t('theme.label', { state: t(`theme.${current}`) });
+  // Textul apare la trecerea cursorului (data-tip) și îl citesc cititoarele de ecran (aria-label)
+  const label = t(target === 'light' ? 'theme.toLight' : 'theme.toDark');
 
   return (
-    <button type="button" className="theme-toggle" onClick={handleClick} aria-label={label} title={label}>
+    <button type="button" className="theme-toggle" onClick={handleClick} aria-label={label} data-tip={label}>
       {/* soare = „treci la tema deschisă”, lună = „treci la tema întunecată” */}
       <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[target === 'light' ? 'light' : 'dark']}</svg>
     </button>
