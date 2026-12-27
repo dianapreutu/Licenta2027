@@ -47,7 +47,7 @@ export default function App() {
   return (
     <div className={showNav ? 'app with-nav' : 'app'}>
       <header className="app-header">
-        <GuardedLink to="/bun-venit" className="brand" aria-label={t('header.about')}>
+        <GuardedLink to="/bun-venit" className="brand" aria-label={`Scar Monitor, ${t('header.about')}`}>
           <Logo size={34} />
           <span>Scar Monitor</span>
         </GuardedLink>
