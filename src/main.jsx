@@ -8,6 +8,7 @@ import App from './App.jsx';
 import LanguageProvider from './i18n/LanguageProvider.jsx';
 import { getLanguage, setCurrentLanguage } from './i18n/store.js';
 import { requestPersistentStorage } from './services/storage.js';
+import './fonts.css';
 import './styles.css';
 import './redesign.css';
 import { applyTheme, loadPreference } from './services/theme.js';
