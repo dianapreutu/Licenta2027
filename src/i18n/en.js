@@ -325,5 +325,8 @@ export const en = {
   'backupReminder.title': 'Back up your data',
   'backupReminder.days': 'It has been {days} without a backup. Your data is only on this device.',
   'backupReminder.photos': 'You have added {photos} since the last backup. Your data is only on this device.',
-  'backupReminder.action': 'Go to backup'
+  'backupReminder.action': 'Go to backup',
+
+  // Partajare backup
+  'backup.share': 'Send or save the file'
 };

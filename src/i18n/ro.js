@@ -323,5 +323,8 @@ export const ro = {
   'backupReminder.title': 'Fă un backup',
   'backupReminder.days': 'Au trecut {days} fără un backup. Datele stau doar pe acest dispozitiv.',
   'backupReminder.photos': 'Ai adăugat {photos} de la ultimul backup. Datele stau doar pe acest dispozitiv.',
-  'backupReminder.action': 'Mergi la backup'
+  'backupReminder.action': 'Mergi la backup',
+
+  // Partajare backup
+  'backup.share': 'Trimite sau salvează fișierul'
 };
