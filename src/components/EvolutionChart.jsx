@@ -93,6 +93,7 @@ export default function EvolutionChart({ photos, metric, threshold }) {
             <stop offset="0%" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0.38" />
             <stop offset="100%" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0" />
           </linearGradient>
+          <filter id="evo-blur" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="4" /></filter>
           <clipPath id="evo-clip">
             <rect x={plot.x0} y={plot.y0} width={plot.x1 - plot.x0} height={plot.y1 - plot.y0} />
           </clipPath>
@@ -129,9 +130,10 @@ export default function EvolutionChart({ photos, metric, threshold }) {
 
         {/* umbra de sub linie și linia evoluției */}
         <path className="evo-area" d={chart.areaPath} fill="url(#evo-fill)" />
+        <path className="evo-line evo-glow" d={chart.path} pathLength="1" fill="none" aria-hidden="true" style={{ stroke: 'var(--color-primary)' }} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" opacity="0.3" filter="url(#evo-blur)" />
         <path
           className="evo-line" d={chart.path} pathLength="1" fill="none"
-          style={{ stroke: 'var(--color-primary)' }} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"
+          style={{ stroke: 'var(--color-primary)' }} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"
         />
 
         {/* firul punctului ales */}
