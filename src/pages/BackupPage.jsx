@@ -7,6 +7,7 @@ import { exportData, importData } from '../services/backup.js';
 import { deleteEverything } from '../services/storage.js';
 import { downloadFile } from '../services/download.js';
 import { countText, toDateInputValue } from '../services/format.js';
+import { markBackupDone } from '../services/backupReminder.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
 import { useT } from '../i18n/LanguageContext.js';
 
@@ -47,6 +48,7 @@ function ExportSection() {
     try {
       const file = await exportData(password);
       downloadFile(file, `scar-monitor-backup-${toDateInputValue(new Date())}.json`);
+      markBackupDone();
       setPassword('');
       setConfirm('');
       setStatus({ type: 'ok', text: t('backup.exported') });

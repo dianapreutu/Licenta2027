@@ -9,6 +9,7 @@ import { countText, daysBetween, formatDay, formatShortDay, toDateInputValue } f
 import { formatChange } from '../services/thresholds.js';
 import { summarizeProgress, sparkline } from '../services/progress.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
+import { backupReminder, lastBackupAt } from '../services/backupReminder.js';
 import { useT } from '../i18n/LanguageContext.js';
 import { getLocale } from '../i18n/store.js';
 
@@ -34,6 +35,7 @@ export default function HomePage() {
       {summary ? <ProgressCard summary={summary} now={now} /> : <EmptyCard />}
       <QuickActions latest={summary?.latest} />
       {summary && <Stats summary={summary} ongoingCount={ongoingCount} />}
+      <BackupReminder reminder={backupReminder(photos, lastBackupAt(), now)} />
       <Explore photoCount={photos.length} />
       <OngoingCare care={care} now={now} />
       <About />
@@ -44,14 +46,11 @@ export default function HomePage() {
 // ---------- Salut și titlu ----------
 function Greeting({ summary, now }) {
   const t = useT();
-  const hour = now.getHours();
-  const greeting = hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening';
   const title = summary
     ? t('home.dayOf', { day: daysBetween(summary.first.createdAt, now.toISOString()) + 1 })
     : t('home.empty.title');
   return (
     <div className="home-greeting">
-      <p>{t(`home.greeting.${greeting}`)}</p>
       <h2>{title}</h2>
     </div>
   );
@@ -257,6 +256,22 @@ function About() {
         </div>
       </div>
     </>
+  );
+}
+
+// ---------- Reamintire de backup ----------
+function BackupReminder({ reminder }) {
+  const t = useT();
+  if (!reminder) return null;
+  const text = reminder.reason === 'photos'
+    ? t('backupReminder.photos', { photos: countText(reminder.photos, t('unit.photo.one'), t('unit.photo.many')) })
+    : t('backupReminder.days', { days: countText(reminder.days, t('unit.day.one'), t('unit.day.many')) });
+  return (
+    <div className="backup-reminder">
+      <strong>{t('backupReminder.title')}</strong>
+      <p>{text}</p>
+      <Link to="/backup" className="backup-reminder-link">{t('backupReminder.action')} ›</Link>
+    </div>
   );
 }
 
