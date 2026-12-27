@@ -1,0 +1,437 @@
+/* Aspectul nou al aplicației (vezi docs/DESIGN.md).
+   Se încarcă după styles.css și suprascrie doar înfățișarea: culori, gradienți, umbre, rotunjiri.
+   Logica, rutele și textele nu se schimbă. */
+
+/* ---------- Culori și valori comune ---------- */
+:root {
+  --color-primary: #b84f6d;
+  --color-primary-dark: #7a3a52;
+  --color-primary-fill: #b84f6d;
+  --color-muted: #7a6571;
+  --color-border: #e5c3cf;
+  --color-input-border: #d6a9ba;
+  --color-input-bg: #fdf0f4;
+  --gradient-bg: linear-gradient(180deg, #fbe3ea 0%, #fcf1f4 34%, #fbf6f7 62%, #f8e6ec 100%);
+  --gradient-fill: linear-gradient(135deg, #c9657f, #a8446a);
+  --gradient-hero: linear-gradient(135deg, #b5526f, #7e3350);
+  --shadow-card: 0 12px 26px -14px rgba(126, 51, 80, 0.38);
+  --shadow-button: 0 14px 26px -12px rgba(184, 79, 109, 0.7);
+  --shadow-hero: 0 22px 40px -18px rgba(126, 51, 80, 0.55);
+  --glow-1: #f2bccb;
+  --glow-2: #eeb4c4;
+}
+
+:root[data-theme="dark"] {
+  --color-muted: #b3a0a9;
+  --color-input-border: #4d3b44;
+  --color-input-bg: #1a1317;
+  --gradient-bg: linear-gradient(180deg, #2a1823 0%, #1a1117 38%, #171115 62%, #22141c 100%);
+  --gradient-fill: linear-gradient(135deg, #bb5580, #8f3358);
+  --gradient-hero: linear-gradient(135deg, #5a2640, #2b1626);
+  --shadow-card: 0 10px 24px -16px rgba(0, 0, 0, 0.7);
+  --shadow-button: 0 14px 30px -10px rgba(224, 138, 160, 0.5);
+  --shadow-hero: 0 0 0 1px rgba(224, 138, 160, 0.24), 0 26px 54px -16px rgba(224, 138, 160, 0.38);
+  --glow-1: #5a2a42;
+  --glow-2: #45223a;
+}
+
+/* Pagina de început rămâne exact ca înainte, în ambele teme: ea își păstrează culorile și butonul vechi */
+.welcome {
+  --color-primary: #c0607a;
+  --color-primary-dark: #8e3d56;
+  --color-primary-fill: #c0607a;
+  --color-muted: #8a7480;
+  --color-border: #eddde2;
+}
+
+.welcome .btn {
+  min-height: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.welcome .btn-primary {
+  background: var(--color-primary-fill);
+  border-color: var(--color-primary-fill);
+  color: white;
+}
+
+/* ---------- Fundalul aplicației ---------- */
+.app {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--gradient-bg);
+  overflow-x: clip;
+}
+
+/* Două lumini roz, discrete, în spatele conținutului */
+.app::before,
+.app::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app::before {
+  top: -140px;
+  left: -80px;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, var(--glow-1) 0%, transparent 70%);
+  opacity: 0.9;
+}
+
+.app::after {
+  top: 560px;
+  right: -140px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, var(--glow-2) 0%, transparent 70%);
+  opacity: 0.9;
+}
+
+.app-header,
+.app main {
+  position: relative;
+  z-index: 1;
+}
+
+.app.with-nav main {
+  padding-bottom: 124px;
+}
+
+/* ---------- Antet ---------- */
+.app-header {
+  background: transparent;
+  color: var(--color-heading);
+  padding: 18px 20px 8px;
+}
+
+.brand {
+  color: var(--color-heading);
+  font-size: 1.25rem;
+}
+
+/* Sigla ca o piesă plină, cu linia albă */
+.app-header .logo { filter: drop-shadow(0 6px 14px rgba(181, 82, 111, 0.35)); }
+.app-header .logo .logo-bg { fill: var(--color-primary-fill); }
+:root[data-theme="dark"] .app-header .logo .logo-bg { fill: #a8466a; }
+.app-header .logo .logo-line { stroke: #fff; }
+.app-header .logo .logo-stitches { stroke: #fff; }
+
+.app-header .language-switch { background: var(--color-soft); }
+.app-header .language-switch button { color: var(--color-primary-dark); }
+.app-header .language-switch button.active {
+  background: var(--gradient-fill);
+  color: #fff;
+}
+
+.app-header .theme-toggle,
+.app-header .header-action {
+  background: var(--color-soft);
+  color: var(--color-primary-dark);
+}
+
+/* ---------- Bara de navigare: plutitoare ---------- */
+.bottom-nav {
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 40px));
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 8px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: 0 18px 34px -14px rgba(126, 51, 80, 0.35);
+}
+
+:root[data-theme="dark"] .bottom-nav { box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.6); }
+
+.bottom-nav-item {
+  padding: 8px 0;
+  border-radius: 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bottom-nav-item.active {
+  background: var(--color-soft);
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+/* ---------- Carduri ---------- */
+.detail-card,
+.form-card,
+.entry,
+.photo-card,
+.summary-card,
+.about-card,
+.latest-card,
+.tile,
+.evo-card {
+  border-color: var(--color-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.summary-value,
+.stat-value { color: var(--color-primary); }
+
+.photo-date { font-weight: 700; color: var(--color-heading); }
+.photo-area { display: block; margin-top: 2px; color: var(--color-primary); font-weight: 800; font-size: 0.8rem; }
+
+.badge { background: var(--color-soft); color: var(--color-primary-dark); font-weight: 700; }
+
+/* ---------- Butoane ---------- */
+a.btn { display: inline-flex; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+
+.btn:active:not(:disabled) { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--gradient-fill);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--shadow-button);
+}
+
+.btn-danger { background: var(--color-danger-bg); border-color: transparent; }
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Câmpuri de formular ---------- */
+.field input:not([type="range"]),
+.field select,
+.field textarea {
+  min-height: 46px;
+  background: var(--color-input-bg);
+  border-color: var(--color-input-border);
+}
+
+/* ---------- Comutatorul cu două părți (Suprafață / Lungime, Îngrijiri / Simptome) ---------- */
+.segmented {
+  background: var(--color-soft);
+  border-radius: 18px;
+}
+
+.segmented button {
+  border-radius: 14px;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.segmented button.active {
+  background: var(--gradient-fill);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 8px 16px -8px rgba(184, 79, 109, 0.7);
+}
+
+/* ---------- Acasă ---------- */
+.home-greeting { padding-top: 4px; }
+.home-greeting p { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); }
+.home-greeting h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.15;
+  font-weight: 500;
+  color: var(--color-heading);
+}
+
+.hero-card {
+  position: relative;
+  display: block;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--gradient-hero);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+}
+
+/* Lumina albă din colțul din dreapta sus */
+.hero-card::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.hero-top {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hero-main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+.hero-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.95;
+}
+
+.hero-value {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.hero-value small {
+  margin-left: 6px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.hero-chip {
+  margin-top: 10px;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hero-thumb {
+  flex: none;
+  width: 92px;
+  height: 112px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 20px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+.hero-spark { position: relative; display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; }
+.hero-line { fill: none; stroke: #fff; stroke-opacity: 0.62; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-glow-line { fill: none; stroke: #fff; stroke-opacity: 0.28; stroke-width: 7; stroke-linecap: round; filter: blur(4px); }
+.hero-dot { fill: #7e3350; stroke: #fff; stroke-opacity: 0.7; stroke-width: 2; }
+.hero-last-halo { fill: #fff; opacity: 0.28; }
+.hero-last { fill: #fff; fill-opacity: 0.9; }
+:root[data-theme="dark"] .hero-dot { fill: #2b1626; }
+
+.hero-foot {
+  position: relative;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.hero-empty { text-align: center; padding: 28px 24px; }
+.hero-empty p { position: relative; margin: 0; font-size: 1rem; line-height: 1.5; }
+
+.home-actions { display: flex; gap: 12px; margin-top: 16px; }
+.home-photo-btn { flex: 1; min-height: 56px; border-radius: 20px; font-size: 1rem; }
+.home-icon-btn { flex: none; width: 56px; min-height: 56px; padding: 0; border-radius: 20px; color: var(--color-primary); }
+
+.home-stats {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.home-stats strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; color: var(--color-heading); }
+.home-stats span { font-size: 0.75rem; font-weight: 600; color: var(--color-muted); }
+
+.home-section { font-size: 1.15rem; }
+
+.tile {
+  gap: 2px;
+  padding: 14px;
+  transition: transform 0.2s, border-color 0.15s;
+}
+
+.tile strong { margin-top: 2px; font-weight: 800; }
+
+@media (hover: hover) {
+  .tile:hover { transform: translateY(-2px); }
+}
+
+.about-icon svg,
+.tile svg { width: 38px; height: 38px; border-radius: 13px; padding: 9px; }
+.tile svg, .about-icon svg { stroke: var(--color-primary); }
+
+/* ---------- Mișcare discretă ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app main > section > *:nth-child(-n + 6) { animation: rise 0.3s ease-out backwards; }
+  .app main > section > *:nth-child(2) { animation-delay: 0.04s; }
+  .app main > section > *:nth-child(3) { animation-delay: 0.08s; }
+  .app main > section > *:nth-child(4) { animation-delay: 0.12s; }
+  .app main > section > *:nth-child(5) { animation-delay: 0.16s; }
+  .app main > section > *:nth-child(6) { animation-delay: 0.2s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .tile { transition: none; }
+}
+

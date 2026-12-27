@@ -23,10 +23,10 @@ export function resolveTheme(preference, systemPrefersDark) {
   return systemPrefersDark ? 'dark' : 'light';
 }
 
-// Următoarea preferință, la fiecare apăsare pe comutator: auto → deschisă → întunecată → auto
-export function nextPreference(preference) {
-  const index = PREFERENCES.indexOf(normalizePreference(preference));
-  return PREFERENCES[(index + 1) % PREFERENCES.length];
+// Tema opusă: de la întunecată la deschisă și invers (comutatorul din antet are doar aceste două stări;
+// alegerea „automată” rămâne valabilă până la prima apăsare)
+export function oppositeTheme(theme) {
+  return theme === 'dark' ? 'light' : 'dark';
 }
 
 // Citește alegerea salvată; dacă browserul nu permite stocarea, rămâne „auto”

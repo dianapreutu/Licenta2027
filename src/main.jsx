@@ -9,6 +9,7 @@ import LanguageProvider from './i18n/LanguageProvider.jsx';
 import { getLanguage, setCurrentLanguage } from './i18n/store.js';
 import { requestPersistentStorage } from './services/storage.js';
 import './styles.css';
+import './redesign.css';
 import { applyTheme, loadPreference } from './services/theme.js';
 
 // Limba salvată se pune pe <html lang="..."> de la început (pentru cititoarele de ecran)
