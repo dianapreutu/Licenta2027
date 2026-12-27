@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportData, importData } from '../services/backup.js';
 import { deleteEverything } from '../services/storage.js';
-import { downloadFile } from '../services/download.js';
+import { downloadFile, isTouchDevice, shareableFile, shareFile } from '../services/download.js';
 import { countText, toDateInputValue } from '../services/format.js';
 import { markBackupDone } from '../services/backupReminder.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
@@ -32,6 +32,7 @@ function ExportSection() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [status, setStatus] = useState(null); // { type: 'ok' | 'error' | 'busy', text }
+  const [toShare, setToShare] = useState(null); // fișierul de trimis prin meniul de partajare (pe telefon)
 
   async function handleExport(event) {
     event.preventDefault();
@@ -47,7 +48,14 @@ function ExportSection() {
     setStatus({ type: 'busy', text: t('backup.encrypting') });
     try {
       const file = await exportData(password);
-      downloadFile(file, `scar-monitor-backup-${toDateInputValue(new Date())}.json`);
+      const fileName = `scar-monitor-backup-${toDateInputValue(new Date())}.json`;
+      const shareable = isTouchDevice() ? shareableFile(file, fileName) : null;
+      if (shareable) {
+        setToShare(shareable); // pe telefon: butonul de mai jos deschide meniul de partajare
+      } else {
+        setToShare(null);
+        downloadFile(file, fileName);
+      }
       markBackupDone();
       setPassword('');
       setConfirm('');
@@ -73,6 +81,11 @@ function ExportSection() {
         {t('backup.exportTitle')}
       </button>
       <StatusMessage status={status} />
+      {toShare && (
+        <button type="button" className="btn btn-full" onClick={() => shareFile(toShare)}>
+          {t('backup.share')}
+        </button>
+      )}
     </form>
   );
 }
