@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  THEME_KEY, normalizePreference, resolveTheme, nextPreference, loadPreference, savePreference, applyTheme
+  THEME_KEY, normalizePreference, resolveTheme, oppositeTheme, loadPreference, savePreference, applyTheme
 } from './theme.js';
 
 // Stocare falsă, ca în Node să nu depindem de browser
@@ -29,11 +29,10 @@ test('tema efectivă: alegerea explicită bate setarea sistemului, „auto” o 
   assert.equal(resolveTheme('auto', false), 'light');
 });
 
-test('comutatorul trece prin cele trei stări și se întoarce la început', () => {
-  assert.equal(nextPreference('auto'), 'light');
-  assert.equal(nextPreference('light'), 'dark');
-  assert.equal(nextPreference('dark'), 'auto');
-  assert.equal(nextPreference('ceva'), 'light'); // valoare necunoscută = „auto”
+test('comutatorul trece de la o temă la cealaltă', () => {
+  assert.equal(oppositeTheme('dark'), 'light');
+  assert.equal(oppositeTheme('light'), 'dark');
+  assert.equal(oppositeTheme('ceva'), 'dark');
 });
 
 test('alegerea se salvează și se citește înapoi', () => {

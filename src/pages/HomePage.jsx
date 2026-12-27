@@ -1,18 +1,20 @@
 // HomePage.jsx
-// Ecranul Acasă: ultima poză, îngrijirile în curs, pe scurt despre aplicație
-// și, la final, plăcile către celelalte secțiuni.
+// Ecranul Acasă: cardul de progres (sau ultima poză), acțiunile rapide, plăcile către celelalte secțiuni,
+// îngrijirile în curs și, pe scurt, despre aplicație.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllCare, getAllPhotos } from '../services/storage.js';
-import { countText, daysBetween, formatDay, toDateInputValue } from '../services/format.js';
+import { countText, daysBetween, formatDay, formatShortDay, toDateInputValue } from '../services/format.js';
+import { formatChange } from '../services/thresholds.js';
+import { summarizeProgress, sparkline } from '../services/progress.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { useT } from '../i18n/LanguageContext.js';
+import { getLocale } from '../i18n/store.js';
 
 export default function HomePage() {
   const [data, setData] = useState(null); // null cât timp se încarcă datele
 
-  // Citește pozele și îngrijirile deodată, la deschiderea ecranului
   useEffect(() => {
     Promise.all([getAllPhotos(), getAllCare()]).then(([photos, care]) =>
       setData({ photos, care })
@@ -22,38 +24,160 @@ export default function HomePage() {
   if (!data) return null;
   const { photos, care } = data;
   const now = new Date();
+  const summary = summarizeProgress(photos);
+  const today = toDateInputValue(now);
+  const ongoingCount = care.filter(item => !item.endDate || item.endDate >= today).length;
 
   return (
     <section>
-      {photos.length > 0 && <LatestPhoto photos={photos} />}
+      <Greeting summary={summary} now={now} />
+      {summary ? <ProgressCard summary={summary} now={now} /> : <EmptyCard />}
+      <QuickActions latest={summary?.latest} />
+      {summary && <Stats summary={summary} ongoingCount={ongoingCount} />}
+      <Explore photoCount={photos.length} />
       <OngoingCare care={care} now={now} />
       <About />
-      <Explore photoCount={photos.length} />
     </section>
   );
 }
 
-// ---------- Ultima poză ----------
-
-function LatestPhoto({ photos }) {
+// ---------- Salut și titlu ----------
+function Greeting({ summary, now }) {
   const t = useT();
-  const latest = photos[0];
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening';
+  const title = summary
+    ? t('home.dayOf', { day: daysBetween(summary.first.createdAt, now.toISOString()) + 1 })
+    : t('home.empty.title');
+  return (
+    <div className="home-greeting">
+      <p>{t(`home.greeting.${greeting}`)}</p>
+      <h2>{title}</h2>
+    </div>
+  );
+}
+
+// ---------- Cardul de progres ----------
+// Valoarea curentă a suprafeței, schimbarea față de prima măsurătoare și linia graficului.
+// Dacă ultima poză nu are contur, cardul arată doar poza și îndeamnă la desenarea conturului.
+const SPARK_BOX = { width: 310, height: 84, top: 10, bottom: 10, left: 6, right: 8 };
+
+function formatValue(value, unit) {
+  const digits = unit.startsWith('mm') && value < 100 ? 1 : 0;
+  return value.toLocaleString(getLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function ProgressCard({ summary, now }) {
+  const t = useT();
+  const { latest, current, series, change, unit, inMm, first } = summary;
   const imageUrl = useObjectUrl(latest.blob);
-  const ago = daysBetween(latest.createdAt, new Date().toISOString());
+  const ago = daysBetween(latest.createdAt, now.toISOString());
+  const spark = sparkline(series, SPARK_BOX);
+
+  const agoText = ago === 0
+    ? t('home.today')
+    : ago === 1
+      ? t('home.yesterday')
+      : t('home.ago', { time: countText(ago, t('unit.day.one'), t('unit.day.many')) });
+
+  let chip;
+  if (!current) chip = t('home.drawContour');
+  else if (change === null) chip = t('home.hero.reference');
+  else chip = t('home.hero.change', { change: formatChange(change) });
 
   return (
-    <Link to={`/poza/${latest.id}`} className="latest-card">
-      {/* Doar poza: conturul și suprafața se văd pe pagina pozei */}
-      {imageUrl && <img className="latest-thumb" src={imageUrl} alt={t('home.latestAlt')} />}
-      <div className="latest-info">
-        <span className="latest-label">{t('home.latest')}</span>
-        <strong>{formatDay(latest.createdAt)}</strong>
-        <span className="muted">{ago === 0 ? t('home.today') : ago === 1 ? t('home.yesterday') : t('home.ago', { time: countText(ago, t('unit.day.one'), t('unit.day.many')) })}</span>
-
-        {/* Dacă poza nu are încă contur, cardul te îndeamnă să-l desenezi */}
-        {!latest.area && <span className="latest-todo">{t('home.drawContour')}</span>}
+    <Link to={`/poza/${latest.id}`} className="hero-card">
+      <div className="hero-top">
+        <div className="hero-main">
+          <span className="hero-label">
+            {current ? t('home.hero.area', { date: formatShortDay(latest.createdAt) }) : t('home.latest')}
+          </span>
+          <span className="hero-value">
+            {current ? <>{formatValue(current.value, unit)}<small>{unit}</small></> : agoText}
+          </span>
+          <span className="hero-chip">{chip}</span>
+        </div>
+        {imageUrl && <img className="hero-thumb" src={imageUrl} alt={t('home.latestAlt')} />}
       </div>
+
+      {spark && (
+        <>
+          <svg className="hero-spark" viewBox={`0 0 ${SPARK_BOX.width} ${SPARK_BOX.height}`} aria-hidden="true">
+            <defs>
+              <linearGradient id="hero-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fff" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={spark.area} fill="url(#hero-fill)" />
+            <path className="hero-glow-line" d={spark.line} />
+            <path className="hero-line" d={spark.line} />
+            {spark.points.slice(0, -1).map((point, index) => (
+              <circle key={index} className="hero-dot" cx={point.x} cy={point.y} r="3.6" />
+            ))}
+            <circle className="hero-last-halo" cx={spark.points[spark.points.length - 1].x} cy={spark.points[spark.points.length - 1].y} r="8" />
+            <circle className="hero-last" cx={spark.points[spark.points.length - 1].x} cy={spark.points[spark.points.length - 1].y} r="4.5" />
+          </svg>
+          <div className="hero-foot">
+            <span>{formatShortDay(series[0].date)}</span>
+            <span>{inMm ? t('home.hero.inMm') : t('home.hero.inPx')}</span>
+          </div>
+        </>
+      )}
     </Link>
+  );
+}
+
+// Fără nicio poză: un card prietenos, cu aceeași acțiune ca butonul de mai jos
+function EmptyCard() {
+  const t = useT();
+  return (
+    <div className="hero-card hero-empty">
+      <p>{t('home.empty.text')}</p>
+    </div>
+  );
+}
+
+// ---------- Acțiuni rapide ----------
+function QuickActions({ latest }) {
+  const t = useT();
+  return (
+    <div className="home-actions">
+      <Link to="/camera" className="btn btn-primary home-photo-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h3l2-2h6l2 2h3v12H4z M12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7" />
+        </svg>
+        {t('home.takePhoto')}
+      </Link>
+      {latest && (
+        <Link to={`/poza/${latest.id}/contur`} className="btn home-icon-btn" aria-label={t('home.drawContourAction')} title={t('home.drawContourAction')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20l4-1L19 8l-3-3L5 16z M14 7l3 3" />
+          </svg>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// ---------- Cifre pe scurt ----------
+function Stats({ summary, ongoingCount }) {
+  const t = useT();
+  const word = (count, key) => t(`home.stat.${key}.${count === 1 ? 'one' : 'many'}`);
+  const items = [
+    { value: summary.photoCount, label: word(summary.photoCount, 'photo') },
+    { value: summary.measuredCount, label: t('home.stat.contour') },
+    { value: ongoingCount, label: word(ongoingCount, 'care') }
+  ];
+  return (
+    <ul className="home-stats">
+      {items.map(item => (
+        <li key={item.label}>
+          <strong>{item.value}</strong>
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
