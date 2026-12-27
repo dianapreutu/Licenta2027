@@ -17,7 +17,7 @@
   display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
   background: var(--color-soft); color: var(--color-primary-dark);
 }
-.evo-chip.strong { background: var(--color-primary-dark); color: #fff; }
+.evo-chip.strong { background: var(--color-fill-strong); color: #fff; }
 
 .evo-svg { display: block; width: 100%; margin-top: 10px; touch-action: pan-y; cursor: crosshair; }
 .evo-svg text { font-family: var(--font-body); }

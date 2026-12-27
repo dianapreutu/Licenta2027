@@ -7,6 +7,10 @@ import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { requestPersistentStorage } from './services/storage.js';
 import './styles.css';
+import { applyTheme, loadPreference } from './services/theme.js';
+
+// Tema se aplică înainte de prima afișare, ca să nu apară o clipire pe fundal deschis
+applyTheme(loadPreference(), window.matchMedia('(prefers-color-scheme: dark)').matches);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

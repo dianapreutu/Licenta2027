@@ -20,6 +20,7 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
 - Conturul salvat afișat peste poză; suprafața afișată și în istoric
 - Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață și de lungime; procentul apare doar peste pragul de variație al măsurătorii
 - Avertizare la ieșirea din desenarea conturului fără salvare (fereastră de confirmare, plus avertizarea browserului la reîncărcare)
+- Temă întunecată: comutator în antet (automată / deschisă / întunecată), alegerea se ține minte; pagina de început rămâne mereu deschisă la culoare
 - Calibrare cu monedă: pe poză se marchează un diametru al unei monede (1 euro, 2 euro sau diametru introdus manual), iar aplicația află câți milimetri are un pixel; lungimea și suprafața apar apoi în mm și mm², inclusiv în comparație, grafic și CSV
 - Ecranul Evoluție: ziua de monitorizare, graficul suprafeței sau lungimii în timp (cu banda variației normale în jurul primei valori), lista măsurătorilor, fiecare comparată cu cea anterioară, și exportul în CSV (data, suprafața, lungimea), pentru Excel sau Python
 - Ștergerea tuturor datelor de pe dispozitiv, cu confirmare
