@@ -4,11 +4,12 @@
 
 import { compareMeasurement, formatChange } from './thresholds.js';
 import { measurementValue } from './calibration.js';
+import { translate } from '../i18n/store.js';
 
 // Cele două măsurători urmărite în timp
 export const METRICS = {
-  area: { label: 'Suprafață', unit: 'px²' },
-  length: { label: 'Lungime', unit: 'px' }
+  area: { unit: 'px²' },
+  length: { unit: 'px' }
 };
 
 // Pozele care au valoarea cerută (suprafață sau lungime), în ordine cronologică (cele mai vechi primele).
@@ -90,7 +91,7 @@ export function niceTicks(min, max, count) {
 // Textul unei comparații: „în limita variației” sau procentul, ca „+12%” / „−25%”
 export function describeChange({ change, significant }) {
   if (change === null) return '—';
-  return significant === false ? 'în limita variației' : formatChange(change);
+  return significant === false ? translate('chart.withinVariation') : formatChange(change);
 }
 
 // Rândurile listei de măsurători, cele mai noi primele. Fiecare se compară cu măsurătoarea anterioară
@@ -162,7 +163,7 @@ export function smoothPath(points) {
 
 // Ce spune un punct față de prima măsurătoare (referința): textul și dacă schimbarea e peste prag
 export function describePoint(series, index, threshold) {
-  if (index === 0) return { text: 'Referința', significant: false, reference: true };
+  if (index === 0) return { text: translate('chart.reference'), significant: false, reference: true };
   const result = compareMeasurement(series[0].value, series[index].value, threshold);
   return { text: describeChange(result), significant: result.significant === true || (result.significant === null && result.change !== 0), reference: false };
 }

@@ -9,9 +9,11 @@ import { startCamera, stopCamera, capturePhoto } from '../services/camera.js';
 import { getAllPhotos, savePhoto } from '../services/storage.js';
 import { useObjectUrl } from '../services/useObjectUrl.js';
 import { toDateTimeInputValue } from '../services/format.js';
-import { measureBlob, ISSUE_MESSAGES } from '../services/quality.js';
+import { measureBlob, issueMessage } from '../services/quality.js';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function CameraPage() {
+  const t = useT();
   const videoRef = useRef(null);          // elementul <video> cu imaginea live
   const [lastPhoto, setLastPhoto] = useState(null);  // ultima poză salvată
   const location = useLocation();
@@ -64,19 +66,13 @@ export default function CameraPage() {
         if (closed) return;
         // Pe o adresă nesigură camera nu va porni oricât am încerca
         if (err.name === 'InsecureContext') {
-          setError(
-            'Camera nu poate porni pe această adresă. Deschide aplicația prin https ' +
-            '(site-ul de pe GitHub Pages) sau, pe laptop, la http://localhost.'
-          );
+          setError(t('camera.insecure'));
           return;
         }
         if (attemptsLeft > 0) {
           setTimeout(() => open(attemptsLeft - 1), 500);
         } else {
-          setError(
-            'Nu am putut porni camera (' + err.name + '). Verifică permisiunea, ' +
-            'dacă altă aplicație folosește camera și dacă pagina este deschisă prin https.'
-          );
+          setError(t('camera.failed', { error: err.name }));
         }
       }
     }
@@ -109,10 +105,10 @@ export default function CameraPage() {
   if (captured) {
     return (
       <section>
-        {previewUrl && <img className="preview-image" src={previewUrl} alt="Poza făcută" />}
+        {previewUrl && <img className="preview-image" src={previewUrl} alt={t('camera.previewAlt')} />}
 
         <label className="field">
-          Data pozei
+          {t('camera.date')}
           <input
             type="datetime-local"
             value={takenAt}
@@ -123,29 +119,24 @@ export default function CameraPage() {
 
         {quality && quality.issues.length > 0 && (
           <div className="status status-error" role="alert">
-            {quality.issues.map(issue => <p key={issue} style={{ margin: 0 }}>{ISSUE_MESSAGES[issue]}</p>)}
+            {quality.issues.map(issue => <p key={issue} style={{ margin: 0 }}>{issueMessage(issue)}</p>)}
             <p style={{ margin: '6px 0 0' }}>
-              {fromGallery
-                ? 'Poți salva poza, dar va fi marcată ca nesigură.'
-                : 'Îți recomand să o refaci.'}
+              {fromGallery ? t('camera.saveAnyway') : t('camera.retakeAdvice')}
             </p>
           </div>
         )}
 
         {fromGallery && (
-          <p className="hint">
-            Poza din galerie nu a fost făcută cu ghidaj, așa că poate fi mai puțin comparabilă
-            cu celelalte. Verifică dacă data este corectă.
-          </p>
+          <p className="hint">{t('camera.galleryHint')}</p>
         )}
 
         <div className="actions">
           {fromGallery ? (
-            <button className="btn" onClick={() => navigate('/istoric')}>Renunță</button>
+            <button className="btn" onClick={() => navigate('/istoric')}>{t('common.cancel')}</button>
           ) : (
-            <button className="btn" onClick={() => setCaptured(null)}>Refă poza</button>
+            <button className="btn" onClick={() => setCaptured(null)}>{t('camera.retake')}</button>
           )}
-          <button className="btn btn-primary" onClick={handleSave}>Salvează</button>
+          <button className="btn btn-primary" onClick={handleSave}>{t('common.save')}</button>
         </div>
       </section>
     );
@@ -163,17 +154,17 @@ export default function CameraPage() {
         <p className="error">{error}</p>
       ) : (
         <ul className="tips">
-          <li>Cicatricea trebuie să fie complet vizibilă în cadru.</li>
-          <li>Ține telefonul perpendicular pe piele, la aceeași distanță ca data trecută.</li>
-          <li>Fotografiază în aceeași lumină, de preferat lumină naturală, fără bliț.</li>
-          {overlayUrl && <li>Aliniază-te după poza anterioară, afișată transparent peste cameră.</li>}
+          <li>{t('camera.tip1')}</li>
+          <li>{t('camera.tip2')}</li>
+          <li>{t('camera.tip3')}</li>
+          {overlayUrl && <li>{t('camera.tip4')}</li>}
         </ul>
       )}
 
       <div className="actions">
-        <button className="btn" onClick={() => navigate('/istoric')}>Înapoi</button>
+        <button className="btn" onClick={() => navigate('/istoric')}>{t('common.back')}</button>
         <button className="btn btn-primary" onClick={handleCapture} disabled={Boolean(error)}>
-          Fă poza
+          {t('camera.capture')}
         </button>
       </div>
     </section>

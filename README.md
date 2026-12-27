@@ -20,7 +20,7 @@ Aplicație web instalabilă pe telefon (PWA) pentru monitorizarea evoluției cic
 - Conturul salvat afișat peste poză; suprafața afișată și în istoric
 - Comparația înainte/după: două poze suprapuse, cu o bară glisantă, și diferența de suprafață și de lungime; procentul apare doar peste pragul de variație al măsurătorii
 - Avertizare la ieșirea din desenarea conturului fără salvare (fereastră de confirmare, plus avertizarea browserului la reîncărcare)
-- Limbă: română sau engleză, cu comutator RO | EN în antet; textele sunt în `src/i18n/ro.js` și `src/i18n/en.js` (un test verifică să aibă aceleași chei); ecranele se traduc pe rând
+- Limbă: română sau engleză, cu comutator RO | EN în antet; textele sunt în `src/i18n/ro.js` și `src/i18n/en.js` (un test verifică să aibă aceleași chei); ecranele Istoric, poză, cameră, evoluție și comparare sunt traduse; urmează Jurnal, contur, calibrare și backup
 - Temă întunecată: comutator în antet (soare/lună; la prima deschidere urmează setarea telefonului), alegerea se ține minte; pagina de început rămâne mereu deschisă la culoare
 - Aspect: stilul vizual (culori, gradienți, umbre, carduri) este în `src/redesign.css`, descris în `docs/DESIGN.md`; Acasă are un card de progres cu suprafața curentă, schimbarea față de prima măsurătoare și un grafic mic, calculate în `src/services/progress.js`
 - Calibrare cu monedă: pe poză se marchează un diametru al unei monede (1 euro, 2 euro sau diametru introdus manual), iar aplicația află câți milimetri are un pixel; lungimea și suprafața apar apoi în mm și mm², inclusiv în comparație, grafic și CSV
