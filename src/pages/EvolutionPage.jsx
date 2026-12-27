@@ -13,8 +13,11 @@ import { THRESHOLDS } from '../services/thresholds.js';
 import { allCalibrated } from '../services/calibration.js';
 import { METRICS, measurementRows } from '../services/chart.js';
 import EvolutionChart from '../components/EvolutionChart.jsx';
+import { getLocale } from '../i18n/store.js';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function EvolutionPage() {
+  const t = useT();
   const [photos, setPhotos] = useState([]);
   const [metric, setMetric] = useState('area'); // „area” = suprafața, „length” = lungimea
   const [counts, setCounts] = useState({ photos: 0, measured: 0, care: 0, symptoms: 0 });
@@ -45,10 +48,14 @@ export default function EvolutionPage() {
       {/* De câte zile monitorizezi cicatricea, numărate de la prima poză */}
       {summary && (
         <div className="evolution-intro">
-          <h2 className="page-title">Ziua {summary.days} de monitorizare</h2>
+          <h2 className="page-title">{t('evolution.day', { days: summary.days })}</h2>
           <p className="muted">
-            {countText(summary.count, 'poză', 'poze')} până acum
-            {summary.sinceLast === 0 ? ', ultima chiar azi.' : summary.sinceLast === 1 ? ', ultima ieri.' : `, ultima acum ${countText(summary.sinceLast, 'zi', 'zile')}.`}
+            {(() => {
+              const count = countText(summary.count, t('unit.photo.one'), t('unit.photo.many'));
+              if (summary.sinceLast === 0) return t('evolution.summaryToday', { count });
+              if (summary.sinceLast === 1) return t('evolution.summaryYesterday', { count });
+              return t('evolution.summaryAgo', { count, time: countText(summary.sinceLast, t('unit.day.one'), t('unit.day.many')) });
+            })()}
           </p>
         </div>
       )}
@@ -58,18 +65,15 @@ export default function EvolutionPage() {
           <svg className="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 19V5 M4 19h16 M7 15l4-5 3 3 5-6" />
           </svg>
-          <p className="empty-title">Graficul evoluției apare aici</p>
-          <p className="muted">
-            După ce desenezi conturul cicatricii pe cel puțin două poze, aplicația arată
-            suprafața și lungimea în timp.
-          </p>
+          <p className="empty-title">{t('evolution.emptyTitle')}</p>
+          <p className="muted">{t('evolution.emptyText')}</p>
         </div>
       ) : (
         <>
           <div className="segmented" style={{ marginTop: 14 }}>
-            {Object.entries(METRICS).map(([key, { label }]) => (
+            {Object.keys(METRICS).map(key => (
               <button key={key} className={metric === key ? 'active' : ''} onClick={() => setMetric(key)}>
-                {label}
+                {t(`metric.${key}`)}
               </button>
             ))}
           </div>
@@ -80,41 +84,40 @@ export default function EvolutionPage() {
 
       <div className="detail-card">
         <div className="detail-row">
-          <span className="muted">Poze salvate</span>
+          <span className="muted">{t('evolution.countPhotos')}</span>
           <span>{counts.photos}</span>
         </div>
         <div className="detail-row">
-          <span className="muted">Poze cu contur desenat</span>
+          <span className="muted">{t('evolution.countMeasured')}</span>
           <span>{counts.measured}</span>
         </div>
         <div className="detail-row">
-          <span className="muted">Îngrijiri notate</span>
+          <span className="muted">{t('evolution.countCare')}</span>
           <span>{counts.care}</span>
         </div>
         <div className="detail-row">
-          <span className="muted">Zile cu simptome notate</span>
+          <span className="muted">{t('evolution.countSymptoms')}</span>
           <span>{counts.symptoms}</span>
         </div>
       </div>
 
       <div className="actions">
-        <Link to="/comparatie" className="btn">Înainte și după</Link>
+        <Link to="/comparatie" className="btn">{t('evolution.compare')}</Link>
         <button className="btn" onClick={handleExportCsv} disabled={counts.photos === 0}>
-          Exportă CSV
+          {t('evolution.exportCsv')}
         </button>
       </div>
-      <p className="hint">
-        Fișierul CSV are data, suprafața și lungimea fiecărei poze (în pixeli, iar la pozele calibrate și în milimetri) și se deschide în Excel.
-      </p>
+      <p className="hint">{t('evolution.csvHint')}</p>
     </section>
   );
 }
 
 // Lista măsurătorilor, cele mai noi primele, fiecare comparată cu cea dinainte
 function MeasurementList({ rows, inMm }) {
+  const t = useT();
   const format = value => (inMm && value < 100
-    ? value.toLocaleString('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-    : Math.round(value).toLocaleString('ro-RO'));
+    ? value.toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : Math.round(value).toLocaleString(getLocale()));
   return (
     <div className="detail-card">
       {rows.map(row => (
@@ -125,8 +128,8 @@ function MeasurementList({ rows, inMm }) {
           </div>
           <span className="muted" style={{ fontSize: '0.85rem', textAlign: 'left' }}>
             {row.areaChange === null
-              ? 'Prima măsurătoare, folosită ca referință'
-              : `Față de poza anterioară: suprafața ${row.areaChange}, lungimea ${row.lengthChange}`}
+              ? t('evolution.firstRow')
+              : t('evolution.changeRow', { area: row.areaChange, length: row.lengthChange })}
           </span>
         </div>
       ))}

@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import { ro } from './ro.js';
 import { en } from './en.js';
 import {
-  STORAGE_KEY, normalizeLanguage, loadLanguage, saveLanguage, getLocale, translate
+  STORAGE_KEY, normalizeLanguage, loadLanguage, saveLanguage, getLocale, translate, setCurrentLanguage, getLanguage
 } from './store.js';
 import { countText } from '../services/format.js';
+import { describeChange, describePoint } from '../services/chart.js';
+import { issueMessage } from '../services/quality.js';
+import { formatMeasurement } from '../services/calibration.js';
 
 const placeholders = text => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
 
@@ -71,4 +74,30 @@ test('„5 poze” în română, „5 photos” în engleză', () => {
   assert.equal(countText(101, 'poză', 'poze', 'ro'), '101 poze');
   assert.equal(countText(1, 'photo', 'photos', 'en'), '1 photo');
   assert.equal(countText(34, 'photo', 'photos', 'en'), '34 photos');
+});
+
+// Funcțiile din servicii folosesc limba curentă; testul o schimbă și o pune la loc
+function inLanguage(language, run) {
+  const before = getLanguage();
+  setCurrentLanguage(language, null);
+  try { return run(); } finally { setCurrentLanguage(before, null); }
+}
+
+test('mesajele din servicii urmează limba curentă', () => {
+  assert.equal(describeChange({ change: 0.1, significant: false }), 'în limita variației');
+  assert.equal(inLanguage('en', () => describeChange({ change: 0.1, significant: false })), 'within normal variation');
+  assert.equal(inLanguage('en', () => describePoint([{ value: 1 }], 0, 0.36).text), 'Reference');
+  assert.match(inLanguage('en', () => issueMessage('dark')), /too dark/);
+  assert.match(issueMessage('dark'), /întunecată/);
+});
+
+test('erorile de import din backup urmează limba', () => {
+  assert.equal(translate('backup.wrongPassword', {}, 'en'), 'The password is wrong or the file is damaged.');
+  assert.match(translate('backup.notBackup', {}, 'ro'), /nu este un backup/);
+});
+
+test('numerele din servicii urmează limba curentă', () => {
+  assert.equal(formatMeasurement(36.44, 'mm'), '36,4 mm');
+  assert.equal(inLanguage('en', () => formatMeasurement(36.44, 'mm')), '36.4 mm');
+  assert.equal(inLanguage('en', () => formatMeasurement(12345, 'px²')), '12,345 px²');
 });

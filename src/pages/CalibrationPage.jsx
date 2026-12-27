@@ -10,11 +10,14 @@ import { useObjectUrl } from '../services/useObjectUrl.js';
 import {
   COIN_PRESETS, distance, mmPerPixel, parseDiameter, MIN_DIAMETER_MM, MAX_DIAMETER_MM
 } from '../services/calibration.js';
+import { getLocale } from '../i18n/store.js';
+import { useT } from '../i18n/LanguageContext.js';
 import './calibration.css';
 
 const CUSTOM = 'custom'; // diametru introdus manual (de ex. o monedă românească, măsurată cu șublerul)
 
 export default function CalibrationPage() {
+  const t = useT();
   const { id } = useParams();
   const navigate = useNavigate();
   const [photo, setPhoto] = useState(undefined);
@@ -40,7 +43,7 @@ export default function CalibrationPage() {
           setCoin(preset.id);
         } else {
           setCoin(CUSTOM);
-          setCustomText(String(found.calibration.diameterMm).replace('.', ','));
+          setCustomText(found.calibration.diameterMm.toLocaleString(getLocale()));
         }
       }
     });
@@ -99,7 +102,7 @@ export default function CalibrationPage() {
 
   async function handleSave() {
     if (!scale) {
-      setMessage('Marchează două puncte pe marginile opuse ale monedei și alege diametrul ei.');
+      setMessage(t('calibration.needPoints'));
       return;
     }
     await updatePhoto(photo.id, {
@@ -119,27 +122,24 @@ export default function CalibrationPage() {
   if (photo === null) {
     return (
       <section className="empty-state">
-        <p className="empty-title">Poza nu mai există</p>
-        <button className="btn" onClick={() => navigate('/istoric')}>Înapoi la istoric</button>
+        <p className="empty-title">{t('photo.notFound')}</p>
+        <button className="btn" onClick={() => navigate('/istoric')}>{t('photo.backToHistory')}</button>
       </section>
     );
   }
 
   return (
     <section>
-      <button className="link-back" onClick={() => navigate(`/poza/${photo.id}`)}>‹ Înapoi la poză</button>
+      <button className="link-back" onClick={() => navigate(`/poza/${photo.id}`)}>{t('photo.back')}</button>
 
-      <p className="hint contour-hint">
-        Atinge două puncte pe marginile opuse ale monedei, ca să marchezi un diametru al ei.
-        Poți trage punctele cu degetul ca să nimerești exact marginea.
-      </p>
+      <p className="hint contour-hint">{t('calibration.hint')}</p>
 
       <div className="contour-wrapper">
         {imageUrl && (
           <img
             ref={imageRef}
             src={imageUrl}
-            alt="Poza cu moneda de referință"
+            alt={t('calibration.imageAlt')}
             onLoad={() => draw(canvasRef.current, imageRef.current, points)}
             draggable={false}
           />
@@ -156,62 +156,59 @@ export default function CalibrationPage() {
 
       <div className="field-row calibration-fields">
         <label className="field">
-          Moneda
+          {t('calibration.coin')}
           <select value={coin} onChange={event => setCoin(event.target.value)}>
             {COIN_PRESETS.map(c => (
               <option key={c.id} value={c.id}>{c.label} ({formatMm(c.diameterMm)} mm)</option>
             ))}
-            <option value={CUSTOM}>Altă monedă (diametru manual)</option>
+            <option value={CUSTOM}>{t('calibration.otherCoin')}</option>
           </select>
         </label>
         {coin === CUSTOM && (
           <label className="field">
-            Diametru (mm)
+            {t('calibration.diameter')}
             <input
               type="text"
               inputMode="decimal"
               value={customText}
               onChange={event => setCustomText(event.target.value)}
-              placeholder="de ex. 24,5"
+              placeholder={t('calibration.diameterPlaceholder')}
             />
           </label>
         )}
       </div>
       {coin === CUSTOM && customText && diameterMm === null && (
         <p className="status status-error">
-          Introdu un diametru între {MIN_DIAMETER_MM} și {MAX_DIAMETER_MM} mm.
+          {t('calibration.diameterRange', { min: MIN_DIAMETER_MM, max: MAX_DIAMETER_MM })}
         </p>
       )}
 
       {scale && (
         <div className="detail-card">
           <div className="detail-row">
-            <span className="muted">Scara</span>
-            <span>{scale.toLocaleString('ro-RO', { maximumFractionDigits: 4 })} mm / pixel</span>
+            <span className="muted">{t('calibration.scale')}</span>
+            <span>{scale.toLocaleString(getLocale(), { maximumFractionDigits: 4 })} mm / pixel</span>
           </div>
           <div className="detail-row">
-            <span className="muted">Diametrul marcat</span>
-            <span>{Math.round(distance(points[0], points[1])).toLocaleString('ro-RO')} px</span>
+            <span className="muted">{t('calibration.markedDiameter')}</span>
+            <span>{Math.round(distance(points[0], points[1])).toLocaleString(getLocale())} px</span>
           </div>
         </div>
       )}
 
-      <p className="hint">
-        Moneda trebuie să stea pe aceeași suprafață cu cicatricea, iar telefonul să fie paralel cu pielea;
-        altfel scara iese greșită.
-      </p>
+      <p className="hint">{t('calibration.planeHint')}</p>
 
       {message && <p className="status status-error">{message}</p>}
 
       <div className="actions">
         {photo.calibration ? (
-          <button className="btn btn-danger" onClick={handleRemove}>Elimină calibrarea</button>
+          <button className="btn btn-danger" onClick={handleRemove}>{t('calibration.remove')}</button>
         ) : (
           <button className="btn" onClick={() => { setPoints([]); setMessage(''); }} disabled={points.length === 0}>
-            Șterge punctele
+            {t('calibration.clearPoints')}
           </button>
         )}
-        <button className="btn btn-primary" onClick={handleSave} disabled={!scale}>Salvează</button>
+        <button className="btn btn-primary" onClick={handleSave} disabled={!scale}>{t('common.save')}</button>
       </div>
     </section>
   );
@@ -219,7 +216,7 @@ export default function CalibrationPage() {
 
 // 23.25 → „23,25”
 function formatMm(value) {
-  return value.toLocaleString('ro-RO');
+  return value.toLocaleString(getLocale());
 }
 
 // Desenează cele două puncte, linia dintre ele și cercul monedei (cu diametrul marcat)

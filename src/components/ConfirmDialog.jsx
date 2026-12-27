@@ -8,6 +8,7 @@
 //   ... și {confirmDialog} pus undeva în JSX-ul ecranului.
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../i18n/LanguageContext.js';
 
 export function useConfirm() {
   // request = întrebarea afișată acum (null = fereastra e închisă)
@@ -27,7 +28,8 @@ export function useConfirm() {
   return [dialog, confirm];
 }
 
-function ConfirmDialog({ title, message, confirmLabel = 'Confirmă', danger = true, onClose }) {
+function ConfirmDialog({ title, message, confirmLabel, danger = true, onClose }) {
+  const t = useT();
   const confirmRef = useRef(null);
 
   // La deschidere: focus pe butonul acțiunii; tasta Escape înseamnă „Renunță”
@@ -51,14 +53,14 @@ function ConfirmDialog({ title, message, confirmLabel = 'Confirmă', danger = tr
         <h2 id="dialog-title" className="dialog-title">{title}</h2>
         {message && <p className="dialog-message">{message}</p>}
         <div className="actions">
-          <button className="btn" type="button" onClick={() => onClose(false)}>Renunță</button>
+          <button className="btn" type="button" onClick={() => onClose(false)}>{t('common.cancel')}</button>
           <button
             ref={confirmRef}
             className={danger ? 'btn btn-danger-solid' : 'btn btn-primary'}
             type="button"
             onClick={() => onClose(true)}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('dialog.confirm')}
           </button>
         </div>
       </div>

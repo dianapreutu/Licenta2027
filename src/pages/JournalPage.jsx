@@ -9,18 +9,20 @@ import {
 } from '../services/storage.js';
 import { daysBetween, formatDay, toDateInputValue } from '../services/format.js';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
+import { useT } from '../i18n/LanguageContext.js';
 
 export default function JournalPage() {
+  const t = useT();
   const [tab, setTab] = useState('care'); // „care” = îngrijiri, „symptoms” = simptome
 
   return (
     <section>
       <div className="segmented">
         <button className={tab === 'care' ? 'active' : ''} onClick={() => setTab('care')}>
-          Îngrijiri
+          {t('journal.tabCare')}
         </button>
         <button className={tab === 'symptoms' ? 'active' : ''} onClick={() => setTab('symptoms')}>
-          Simptome
+          {t('journal.tabSymptoms')}
         </button>
       </div>
 
@@ -32,6 +34,7 @@ export default function JournalPage() {
 // ---------- Îngrijiri ----------
 
 function CareSection() {
+  const t = useT();
   const today = toDateInputValue(new Date());
   const [items, setItems] = useState([]);
   const [name, setName] = useState('');
@@ -61,9 +64,9 @@ function CareSection() {
 
   async function handleDelete(id) {
     const ok = await confirm({
-      title: 'Ștergi îngrijirea?',
-      message: 'Îngrijirea și notițele ei vor fi șterse din jurnal.',
-      confirmLabel: 'Șterge'
+      title: t('journal.deleteCareTitle'),
+      message: t('journal.deleteCareMessage'),
+      confirmLabel: t('common.delete')
     });
     if (ok) {
       await deleteCare(id);
@@ -75,40 +78,40 @@ function CareSection() {
     <>
       {confirmDialog}
       <form className="form-card" onSubmit={handleAdd}>
-        <h3>Adaugă o îngrijire</h3>
+        <h3>{t('journal.addCare')}</h3>
         <label className="field">
-          Denumire
+          {t('journal.name')}
           <input
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="de ex. gel cu silicon, masaj, plasturi"
+            placeholder={t('journal.namePlaceholder')}
             required
           />
         </label>
         <div className="field-row">
           <label className="field">
-            Început
+            {t('journal.start')}
             <input type="date" value={startDate} max={today} onChange={e => setStartDate(e.target.value)} required />
           </label>
           <label className="field">
-            Sfârșit (opțional)
+            {t('journal.end')}
             <input type="date" value={endDate} min={startDate} onChange={e => setEndDate(e.target.value)} />
           </label>
         </div>
         <label className="field">
-          Notițe (opțional)
+          {t('journal.notes')}
           <textarea
             value={notes}
             onChange={e => setNotes(e.target.value)}
             rows="2"
-            placeholder="de ex. de două ori pe zi, recomandat la control"
+            placeholder={t('journal.careNotesPlaceholder')}
           />
         </label>
-        <button className="btn btn-primary btn-full" type="submit">Adaugă</button>
+        <button className="btn btn-primary btn-full" type="submit">{t('journal.add')}</button>
       </form>
 
       {items.length === 0 ? (
-        <p className="empty">Nu ai adăugat încă nicio îngrijire.</p>
+        <p className="empty">{t('journal.noCare')}</p>
       ) : (
         <ul className="entry-list">
           {items.map(item => {
@@ -119,21 +122,20 @@ function CareSection() {
                   <div className="entry-title">
                     {item.name}
                     {ongoing && (
-                      <span className="badge badge-active">{item.endDate === today ? 'ultima zi' : 'în curs'}</span>
+                      <span className="badge badge-active">{item.endDate === today ? t('journal.lastDay') : t('journal.ongoing')}</span>
                     )}
                   </div>
                   <div className="muted">
-                    din {formatDay(item.startDate)}
                     {item.endDate
-                      ? ` până la ${formatDay(item.endDate)}`
-                      : `, ziua ${daysBetween(item.startDate, today) + 1}`}
+                      ? t('journal.careRange', { start: formatDay(item.startDate), end: formatDay(item.endDate) })
+                      : t('journal.careOngoing', { start: formatDay(item.startDate), day: daysBetween(item.startDate, today) + 1 })}
                   </div>
                   {item.notes && <div className="entry-notes">{item.notes}</div>}
                   {!item.endDate && (
-                    <button className="link-small" onClick={() => handleEnd(item.id)}>Încheie azi</button>
+                    <button className="link-small" onClick={() => handleEnd(item.id)}>{t('journal.endToday')}</button>
                   )}
                 </div>
-                <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label="Șterge">×</button>
+                <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label={t('common.delete')}>×</button>
               </li>
             );
           })}
@@ -145,13 +147,15 @@ function CareSection() {
 
 // ---------- Simptome ----------
 
+// Textele fiecărui simptom sunt în dicționar: journal.symptom<Nume> și journal.symptom<Nume>Short
 const SYMPTOMS = [
-  { key: 'itch', label: 'Iritație', short: 'Iritație' },
-  { key: 'pain', label: 'Durere', short: 'Durere' },
-  { key: 'tightness', label: 'Senzație de tensiune', short: 'Tensiune' }
+  { key: 'itch', text: 'journal.symptomItch', short: 'journal.symptomItchShort' },
+  { key: 'pain', text: 'journal.symptomPain', short: 'journal.symptomPainShort' },
+  { key: 'tightness', text: 'journal.symptomTightness', short: 'journal.symptomTightnessShort' }
 ];
 
 function SymptomsSection() {
+  const t = useT();
   const today = toDateInputValue(new Date());
   const [items, setItems] = useState([]);
   const [date, setDate] = useState(today);
@@ -173,9 +177,9 @@ function SymptomsSection() {
 
   async function handleDelete(id) {
     const ok = await confirm({
-      title: 'Ștergi înregistrarea?',
-      message: 'Valorile simptomelor din această zi vor fi șterse din jurnal.',
-      confirmLabel: 'Șterge'
+      title: t('journal.deleteSymptomTitle'),
+      message: t('journal.deleteSymptomMessage'),
+      confirmLabel: t('common.delete')
     });
     if (ok) {
       await deleteSymptom(id);
@@ -187,16 +191,16 @@ function SymptomsSection() {
     <>
       {confirmDialog}
       <form className="form-card" onSubmit={handleAdd}>
-        <h3>Cum te simți azi?</h3>
+        <h3>{t('journal.howToday')}</h3>
         <label className="field">
-          Data
+          {t('journal.date')}
           <input type="date" value={date} max={today} onChange={e => setDate(e.target.value)} required />
         </label>
 
         {SYMPTOMS.map(symptom => (
           <label key={symptom.key} className="field">
             <span className="slider-label">
-              {symptom.label}
+              {t(symptom.text)}
               <strong>{values[symptom.key]} / 10</strong>
             </span>
             <input
@@ -208,23 +212,23 @@ function SymptomsSection() {
             />
           </label>
         ))}
-        <p className="hint">1 = deloc, 10 = foarte puternic</p>
+        <p className="hint">{t('journal.scaleHint')}</p>
 
         <label className="field">
-          Notițe (opțional)
+          {t('journal.notes')}
           <textarea
             value={notes}
             onChange={e => setNotes(e.target.value)}
             rows="2"
-            placeholder="de ex. mai roșie după sport, mă strâng hainele"
+            placeholder={t('journal.symptomNotesPlaceholder')}
           />
         </label>
 
-        <button className="btn btn-primary btn-full" type="submit">Salvează</button>
+        <button className="btn btn-primary btn-full" type="submit">{t('common.save')}</button>
       </form>
 
       {items.length === 0 ? (
-        <p className="empty">Nu ai notat încă niciun simptom.</p>
+        <p className="empty">{t('journal.noSymptoms')}</p>
       ) : (
         <ul className="entry-list">
           {items.map(item => (
@@ -235,7 +239,7 @@ function SymptomsSection() {
                 <div className="symptom-bars">
                   {SYMPTOMS.map(symptom => (
                     <div key={symptom.key} className="symptom-bar">
-                      <span className="symptom-name">{symptom.short}</span>
+                      <span className="symptom-name">{t(symptom.short)}</span>
                       <span className="symptom-track">
                         <span className="symptom-fill" style={{ width: `${item[symptom.key] * 10}%` }} />
                       </span>
@@ -245,7 +249,7 @@ function SymptomsSection() {
                 </div>
                 {item.notes && <div className="entry-notes">{item.notes}</div>}
               </div>
-              <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label="Șterge">×</button>
+              <button className="icon-btn" onClick={() => handleDelete(item.id)} aria-label={t('common.delete')}>×</button>
             </li>
           ))}
         </ul>

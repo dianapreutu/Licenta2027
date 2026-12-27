@@ -8,6 +8,8 @@
 // Doar measureBlob folosește browserul (canvas). Pragurile sunt PROVIZORII, alese euristic;
 // avertizarea nu blochează salvarea, doar îl informează pe utilizator.
 
+import { translate } from '../i18n/store.js';
+
 // Poza se micșorează la această lățime înainte de calcul: valorile devin comparabile între telefoane
 // cu rezoluții diferite și calculul rămâne rapid.
 export const ANALYSIS_WIDTH = 480;
@@ -73,12 +75,10 @@ export function assessQuality({ brightness, sharpness }, limits = QUALITY_LIMITS
   return issues;
 }
 
-// Textele de avertizare, în română
-export const ISSUE_MESSAGES = {
-  dark: 'Poza e prea întunecată. Fotografiază într-un loc mai luminos.',
-  bright: 'Poza e prea luminoasă (supraexpusă). Evită blițul și lumina directă.',
-  blurry: 'Poza pare neclară sau mișcată. Ține telefonul nemișcat și lasă-l să facă focus.'
-};
+// Textul de avertizare pentru o problemă („dark”, „bright”, „blurry”), în limba curentă
+export function issueMessage(issue) {
+  return translate(`quality.${issue}`);
+}
 
 // Analizează o poză (Blob): o micșorează pe un canvas și îi calculează luminozitatea și claritatea.
 // Întoarce { brightness, sharpness, issues } sau null dacă browserul nu o poate citi.

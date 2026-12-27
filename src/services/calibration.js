@@ -1,6 +1,8 @@
 // calibration.js
 // Calibrarea cu un obiect de referință (o monedă): transformă pixelii în milimetri.
 // Fără nicio parte de interfață, ca să poată fi testat separat (calibration.test.js).
+
+import { getLocale } from '../i18n/store.js';
 //
 // Principiul: moneda are un diametru cunoscut. Utilizatorul marchează pe poză două puncte pe marginile
 // opuse ale monedei (capetele unui diametru). Distanța dintre ele, în pixeli, corespunde diametrului real:
@@ -84,7 +86,7 @@ export function formatMeasurement(value, unit) {
   if (!Number.isFinite(value)) return '—';
   const isMm = unit === 'mm' || unit === 'mm²';
   const digits = isMm && value < 100 ? 1 : 0;
-  return `${value.toLocaleString('ro-RO', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
+  return `${value.toLocaleString(getLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
 }
 
 // Poate fi afișată o serie în milimetri? Doar dacă TOATE pozele cu contur sunt calibrate:
