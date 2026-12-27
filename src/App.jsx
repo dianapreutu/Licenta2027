@@ -11,6 +11,7 @@ import EvolutionPage from './pages/EvolutionPage.jsx';
 import JournalPage from './pages/JournalPage.jsx';
 import WelcomePage from './pages/WelcomePage.jsx';
 import BackupPage from './pages/BackupPage.jsx';
+import ReportPage from './pages/ReportPage.jsx';
 import ContourPage from './pages/ContourPage.jsx';
 import CalibrationPage from './pages/CalibrationPage.jsx';
 import ComparePage from './pages/ComparePage.jsx';
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/comparatie" element={<ComparePage />} />
           <Route path="/jurnal" element={<JournalPage />} />
           <Route path="/backup" element={<BackupPage />} />
+          <Route path="/raport" element={<ReportPage />} />
         </Routes>
       </main>
 

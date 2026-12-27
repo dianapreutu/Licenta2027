@@ -289,5 +289,36 @@ export const ro = {
   'backup.wrongPassword': 'Parola nu este corectă sau fișierul este deteriorat.',
 
   // Fereastra de confirmare
-  'dialog.confirm': 'Confirmă'
+  'dialog.confirm': 'Confirmă',
+
+  // Raport pentru medic
+  'report.open': 'Raport pentru medic',
+  'report.title': 'Raport de evoluție',
+  'report.generated': 'Generat pe {date}',
+  'report.back': '‹ Evoluție',
+  'report.print': 'Printează sau salvează ca PDF',
+  'report.includePhotos': 'Include pozele (prima și ultima)',
+  'report.empty': 'Raportul apare după ce ai cel puțin o poză.',
+  'report.summary': 'Rezumat',
+  'report.period': 'Perioada',
+  'report.periodValue': '{from} – {to}',
+  'report.days': 'Zile de monitorizare',
+  'report.unit': 'Unitatea măsurătorilor',
+  'report.unitMm': 'milimetri (toate pozele sunt calibrate)',
+  'report.unitPx': 'pixeli (valori relative)',
+  'report.photos': 'Pozele',
+  'report.first': 'Prima poză',
+  'report.last': 'Ultima poză',
+  'report.charts': 'Evoluția măsurătorilor',
+  'report.chartsNeedTwo': 'Graficele apar după ce cel puțin două poze au contur desenat.',
+  'report.table': 'Măsurători',
+  'report.noMeasurements': 'Nicio poză nu are încă contur desenat.',
+  'report.change': 'Față de poza anterioară',
+  'report.changeCell': 'suprafața {area}, lungimea {length}',
+  'report.care': 'Îngrijiri',
+  'report.noCare': 'Nu sunt îngrijiri notate.',
+  'report.symptoms': 'Simptome (scara 1–10)',
+  'report.noSymptoms': 'Nu sunt simptome notate.',
+  'report.notes': 'Notițe',
+  'report.disclaimer': 'Măsurătorile sunt făcute de utilizator cu aplicația Scar Monitor, pe baza pozelor, și sunt orientative. Raportul nu conține un diagnostic și nu înlocuiește consultul medical.'
 };
