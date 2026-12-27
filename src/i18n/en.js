@@ -47,9 +47,6 @@ export const en = {
   'home.tile.evolutionDetail': 'measurements over time',
   'home.tile.journal': 'Journal',
   'home.tile.journalDetail': 'care and symptoms',
-  'home.greeting.morning': 'Good morning',
-  'home.greeting.day': 'Good afternoon',
-  'home.greeting.evening': 'Good evening',
   'home.dayOf': 'Day {day} of monitoring',
   'home.hero.area': 'Area · {date}',
   'home.hero.change': '{change} vs. the first',
@@ -322,5 +319,11 @@ export const en = {
   'report.symptoms': 'Symptoms (scale 1–10)',
   'report.noSymptoms': 'No symptoms logged.',
   'report.notes': 'Notes',
-  'report.disclaimer': 'The measurements were made by the user with the Scar Monitor app from photos and are approximate. This report is not a diagnosis and does not replace a medical consultation.'
+  'report.disclaimer': 'The measurements were made by the user with the Scar Monitor app from photos and are approximate. This report is not a diagnosis and does not replace a medical consultation.',
+
+  // Reamintire backup
+  'backupReminder.title': 'Back up your data',
+  'backupReminder.days': 'It has been {days} without a backup. Your data is only on this device.',
+  'backupReminder.photos': 'You have added {photos} since the last backup. Your data is only on this device.',
+  'backupReminder.action': 'Go to backup'
 };

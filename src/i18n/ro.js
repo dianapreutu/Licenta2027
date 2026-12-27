@@ -45,9 +45,6 @@ export const ro = {
   'home.tile.evolutionDetail': 'măsurătorile în timp',
   'home.tile.journal': 'Jurnalul',
   'home.tile.journalDetail': 'îngrijiri și simptome',
-  'home.greeting.morning': 'Bună dimineața',
-  'home.greeting.day': 'Bună ziua',
-  'home.greeting.evening': 'Bună seara',
   'home.dayOf': 'Ziua {day} de monitorizare',
   'home.hero.area': 'Suprafață · {date}',
   'home.hero.change': '{change} față de prima',
@@ -320,5 +317,11 @@ export const ro = {
   'report.symptoms': 'Simptome (scara 1–10)',
   'report.noSymptoms': 'Nu sunt simptome notate.',
   'report.notes': 'Notițe',
-  'report.disclaimer': 'Măsurătorile sunt făcute de utilizator cu aplicația Scar Monitor, pe baza pozelor, și sunt orientative. Raportul nu conține un diagnostic și nu înlocuiește consultul medical.'
+  'report.disclaimer': 'Măsurătorile sunt făcute de utilizator cu aplicația Scar Monitor, pe baza pozelor, și sunt orientative. Raportul nu conține un diagnostic și nu înlocuiește consultul medical.',
+
+  // Reamintire backup
+  'backupReminder.title': 'Fă un backup',
+  'backupReminder.days': 'Au trecut {days} fără un backup. Datele stau doar pe acest dispozitiv.',
+  'backupReminder.photos': 'Ai adăugat {photos} de la ultimul backup. Datele stau doar pe acest dispozitiv.',
+  'backupReminder.action': 'Mergi la backup'
 };
