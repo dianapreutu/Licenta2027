@@ -18,9 +18,12 @@ import BottomNav from './components/BottomNav.jsx';
 import { GuardedLink } from './components/GuardedLink.jsx';
 import Logo from './components/Logo.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
+import LanguageSwitch from './components/LanguageSwitch.jsx';
+import { useT } from './i18n/LanguageContext.js';
 import { hasSeenWelcome } from './services/welcome.js';
 
 export default function App() {
+  const t = useT();
   const location = useLocation();
   const navigate = useNavigate();
   const onWelcome = location.pathname === '/bun-venit';
@@ -43,18 +46,19 @@ export default function App() {
   return (
     <div className={showNav ? 'app with-nav' : 'app'}>
       <header className="app-header">
-        <GuardedLink to="/bun-venit" className="brand" aria-label="Despre aplicație">
+        <GuardedLink to="/bun-venit" className="brand" aria-label={t('header.about')}>
           <Logo size={34} />
           <span>Scar Monitor</span>
         </GuardedLink>
-        {/* În dreapta antetului: comutatorul de temă și butonul de backup (export / import) */}
+        {/* În dreapta antetului: limba, tema și butonul de backup (export / import) */}
         <div className="header-actions">
+          <LanguageSwitch />
           <ThemeToggle />
-          <GuardedLink to="/backup" className="header-action" aria-label="Backup: exportă sau importă datele">
+          <GuardedLink to="/backup" className="header-action" aria-label={t('header.backup')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 7.97 M12 11v8 M9 16l3 3 3-3" />
             </svg>
-            <span>Backup</span>
+            <span>{t('header.backupLabel')}</span>
           </GuardedLink>
         </div>
       </header>

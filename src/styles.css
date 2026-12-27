@@ -83,6 +83,50 @@ textarea {
   gap: 8px;
 }
 
+.language-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.language-switch button {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.language-switch button.active {
+  background: white;
+  color: var(--color-primary-fill);
+}
+
+/* Pe pagina de început (fără antet), comutatorul de limbă stă în colțul din dreapta sus */
+.welcome { position: relative; }
+.welcome-lang { position: absolute; top: 14px; right: 14px; }
+.welcome .language-switch { background: var(--color-soft); }
+.welcome .language-switch button { color: var(--color-primary-dark); }
+.welcome .language-switch button.active { background: var(--color-primary-fill); color: white; }
+
+/* Pe telefoane înguste, butonul de backup rămâne doar cu pictograma, ca antetul să nu depășească ecranul */
+@media (max-width: 460px) {
+  .header-action span { display: none; }
+  .header-action { padding: 8px; }
+  .brand { font-size: 1.15rem; white-space: nowrap; gap: 8px; }
+  .header-actions { gap: 6px; }
+}
+
+/* Pe ecrane foarte înguste rămâne doar sigla */
+@media (max-width: 340px) {
+  .brand span { display: none; }
+}
+
 .theme-toggle {
   width: 34px;
   height: 34px;

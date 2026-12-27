@@ -29,13 +29,6 @@ export function nextPreference(preference) {
   return PREFERENCES[(index + 1) % PREFERENCES.length];
 }
 
-// Etichetele în română, pentru butonul din antet
-export const PREFERENCE_LABELS = {
-  auto: 'automată',
-  light: 'deschisă',
-  dark: 'întunecată'
-};
-
 // Citește alegerea salvată; dacă browserul nu permite stocarea, rămâne „auto”
 export function loadPreference(storage = globalThis.localStorage) {
   try {

@@ -1,9 +1,11 @@
 // format.js
-// Funcții mici pentru afișarea datelor în stil românesc.
+// Funcții mici pentru afișarea datelor și numerelor, în limba aleasă (română sau engleză).
+
+import { getLanguage, getLocale } from '../i18n/store.js';
 
 // „4 noiembrie 2026, 21:45”
 export function formatDate(isoString) {
-  return new Date(isoString).toLocaleString('ro-RO', {
+  return new Date(isoString).toLocaleString(getLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -14,7 +16,7 @@ export function formatDate(isoString) {
 
 // „4 noiembrie 2026” (fără oră)
 export function formatDay(dateString) {
-  return new Date(dateString).toLocaleDateString('ro-RO', {
+  return new Date(dateString).toLocaleDateString(getLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
@@ -23,7 +25,7 @@ export function formatDay(dateString) {
 
 // „26 oct. 2026”, pentru locurile înguste (de exemplu listele de alegere)
 export function formatShortDay(dateString) {
-  return new Date(dateString).toLocaleDateString('ro-RO', {
+  return new Date(dateString).toLocaleDateString(getLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -32,7 +34,7 @@ export function formatShortDay(dateString) {
 
 // „noiembrie 2026”, folosit pentru gruparea pozelor pe luni
 export function formatMonth(dateString) {
-  const text = new Date(dateString).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+  const text = new Date(dateString).toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' });
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -63,10 +65,11 @@ function pad(number) {
   return String(number).padStart(2, '0');
 }
 
-// Număr + substantiv, corect în română: „1 poză”, „5 poze”, „34 de poze”, „101 poze”.
-// De la 20 în sus se pune „de”, cu excepția numerelor care se termină în 01–19 (101, 115...).
-export function countText(count, one, many) {
+// Număr + substantiv. În română: „1 poză”, „5 poze”, „34 de poze”, „101 poze” (de la 20 în sus se pune
+// „de”, cu excepția numerelor care se termină în 01–19, ca 101 sau 115). În engleză: „1 photo”, „5 photos”.
+export function countText(count, one, many, language = getLanguage()) {
   if (count === 1) return `1 ${one}`;
+  if (language === 'en') return `${count} ${many}`;
   const rest = count % 100;
   return count >= 20 && (rest === 0 || rest >= 20) ? `${count} de ${many}` : `${count} ${many}`;
 }

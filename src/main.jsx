@@ -5,9 +5,14 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
+import LanguageProvider from './i18n/LanguageProvider.jsx';
+import { getLanguage, setCurrentLanguage } from './i18n/store.js';
 import { requestPersistentStorage } from './services/storage.js';
 import './styles.css';
 import { applyTheme, loadPreference } from './services/theme.js';
+
+// Limba salvată se pune pe <html lang="..."> de la început (pentru cititoarele de ecran)
+setCurrentLanguage(getLanguage());
 
 // Tema se aplică înainte de prima afișare, ca să nu apară o clipire pe fundal deschis
 applyTheme(loadPreference(), window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -16,7 +21,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     {/* HashRouter: adresele arată ca .../#/camera, ceea ce merge pe GitHub Pages */}
     <HashRouter>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </HashRouter>
   </React.StrictMode>
 );
